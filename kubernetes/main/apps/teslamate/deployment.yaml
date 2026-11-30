@@ -25,10 +25,18 @@ spec:
         options:
           - name: ndots
             value: "2"
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: teslamate
           image: teslamate/teslamate:4.5.0
           imagePullPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           resources:
             requests:
               cpu: 50m
@@ -37,8 +45,20 @@ spec:
               memory: 356Mi
           ports:
             - name: http
-              containerPort: 80
+              containerPort: 4000
               protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /health_check
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health_check
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
           env:
             - name: ENCRYPTION_KEY
               valueFrom:
