@@ -190,6 +190,22 @@ Without step 3, the next rebuild restores the state from before this restore.
 
 Keep the previous lineage in R2 until the new one has passed a drill.
 
+## Break-glass Argo CD login
+
+Argo CD disables the local `admin` user and authenticates via Pocket ID. If `pocket-id` or the Gateway is down during a database restore, re-enable the local `admin` account temporarily over `kubectl` and connect directly to `svc/argocd-server`:
+
+```bash
+kubectl -n argocd patch configmap argocd-cm --type merge -p '{"data":{"admin.enabled":"true"}}'
+kubectl -n argocd rollout status deployment/argocd-server --timeout=120s
+kubectl -n argocd port-forward svc/argocd-server 8443:80
+```
+
+Set a temporary password with `argocd account update-password` (or read `argocd-initial-admin-secret` if present) and recover/resync applications from the local session. Once Pocket ID is healthy again, restore `admin.enabled` (either manually or via Argo CD `selfHeal`):
+
+```bash
+kubectl -n argocd patch configmap argocd-cm --type merge -p '{"data":{"admin.enabled":"false"}}'
+```
+
 ## References
 
 - [CloudNativePG recovery](https://github.com/cloudnative-pg/cloudnative-pg/blob/release-1.28/docs/src/recovery.md)
