@@ -3,16 +3,6 @@
   customManagers: [
     {
       customType: "regex",
-      description: "Process Talos and K8S upgrades",
-      matchStrings: [
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|\\s)?(&\\S+\\s)?(?<currentValue>\\S+)",
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
-      ],
-      managerFilePatterns: ["(^|/)\\nbootstrap/.+\\.ya?ml$"],
-      datasourceTemplate: "github-releases",
-    },
-    {
-      customType: "regex",
       description: "Process annotated dependencies",
       managerFilePatterns: [
         "/(^|/).+\\.env$/",
