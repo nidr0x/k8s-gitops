@@ -24,7 +24,7 @@ spec:
           - $nidr0x-k8s-gitops/kubernetes/main/apps/monitoring/node-problem-detector/values.yaml
   syncPolicy:
     syncOptions:
-      - Replace=True
+      - ServerSideApply=true
     automated:
       prune: true
       selfHeal: true
