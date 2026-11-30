@@ -9,7 +9,7 @@ spec:
   destination:
     namespace: n8n
     server: https://kubernetes.default.svc
-  project: everest
+  project: workloads
   sources:
     - repoURL: https://github.com/nidr0x/k8s-gitops
       targetRevision: master

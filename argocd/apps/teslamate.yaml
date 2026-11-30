@@ -9,7 +9,7 @@ spec:
   destination:
     namespace: teslamate
     server: https://kubernetes.default.svc
-  project: everest
+  project: workloads
   source:
     path: kubernetes/main/apps/teslamate/
     repoURL: https://github.com/nidr0x/k8s-gitops
