@@ -13,10 +13,10 @@ metadata:
       application Pod. This policy validates that the image specifies a tag and that it is
       not called `latest`.
 spec:
-  # Same posture as the policy this replaces and as the rest of the policies
-  # shipped by the kyverno-policies chart: report, do not block.
+  # All deployed workloads pin explicit image tags or digests; deny so
+  # mutable `:latest` or untagged images are rejected at admission time.
   validationActions:
-    - Audit
+    - Deny
   evaluation:
     background:
       enabled: false
