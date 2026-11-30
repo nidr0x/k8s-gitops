@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import os
 import subprocess
@@ -361,7 +362,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
             return
         supplied = self.headers.get("Authorization", "")
         expected = f"Bearer {WEBHOOK_TOKEN}"
-        if not WEBHOOK_TOKEN or supplied != expected:
+        if not WEBHOOK_TOKEN or not hmac.compare_digest(supplied, expected):
             self.send_error(401)
             return
         try:

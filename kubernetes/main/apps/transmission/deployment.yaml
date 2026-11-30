@@ -27,6 +27,8 @@ spec:
       securityContext:
         fsGroup: 988
         fsGroupChangePolicy: "OnRootMismatch"
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
         - name: transmission
           persistentVolumeClaim:
@@ -42,6 +44,10 @@ spec:
             runAsUser: 1001
             runAsGroup: 988
             runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           resources:
             requests:
               cpu: 50m
@@ -52,6 +58,16 @@ spec:
             - name: http
               protocol: TCP
               containerPort: 9091
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
           volumeMounts:
             - name: transmission
               mountPath: /config
