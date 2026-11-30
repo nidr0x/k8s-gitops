@@ -6,3 +6,4 @@ resources:
   - namespace.yaml
   - secret.yaml
   - cronjob.yaml
+  - network-policies.yaml

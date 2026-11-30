@@ -11,6 +11,7 @@ configMapGenerator:
 resources:
   - deployment.yaml
   - deployment-quic.yaml
+  - network-policies.yaml
   - pdb.yaml
   - secret.yaml
   - service.yaml
