@@ -11,7 +11,8 @@ spec:
   project: everest
   source:
     repoURL: https://github.com/cert-manager/cert-manager.git
-    targetRevision: v1.21.1
+    # renovate: datasource=github-releases depName=cert-manager/cert-manager
+    targetRevision: v1.21.3
     path: deploy/crds
   syncPolicy:
     syncOptions:
