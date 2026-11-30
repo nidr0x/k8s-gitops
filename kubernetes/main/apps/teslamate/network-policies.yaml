@@ -56,6 +56,17 @@ spec:
           port: 5432
         - protocol: TCP
           port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-monitoring
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: victoria-metrics-k8s-stack
+              app.kubernetes.io/name: vmagent
+      ports:
+        - protocol: TCP
+          port: 9187
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

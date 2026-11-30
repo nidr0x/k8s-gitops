@@ -42,7 +42,7 @@ spec:
           storage: 2Gi
       storageClassName: proxmox-k8s-lvm
   monitoring:
-    enablePodMonitor: true
+    enablePodMonitor: false
   resources:
     requests:
       memory: 256Mi
@@ -79,7 +79,7 @@ kind: ScheduledBackup
 metadata:
   name: pocket-id-backup
 spec:
-  schedule: "0 0 0 * * *"
+  schedule: "0 30 0 * * *"
   backupOwnerReference: self
   cluster:
     name: pocket-id-database

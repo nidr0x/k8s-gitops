@@ -5,18 +5,15 @@ metadata:
 spec:
   jobLabel: cnpg.io/cluster
   namespaceSelector:
-    matchNames:
-      - kube-monitoring
-      - miniflux
-      - n8n
+    any: true
   selector:
     matchExpressions:
       - key: cnpg.io/cluster
+        operator: Exists
+      - key: cnpg.io/podRole
         operator: In
         values:
-          - grafana-database
-          - miniflux-database
-          - n8n-database
+          - instance
   podMetricsEndpoints:
     - port: metrics
       interval: 60s

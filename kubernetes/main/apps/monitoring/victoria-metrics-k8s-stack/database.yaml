@@ -62,7 +62,7 @@ spec:
       storageClassName: proxmox-k2-zfs
 
   monitoring:
-    enablePodMonitor: true
+    enablePodMonitor: false
 
   resources:
     requests:
@@ -70,31 +70,6 @@ spec:
       cpu: "250m"
     limits:
       memory: "384Mi"
----
-apiVersion: barmancloud.cnpg.io/v1
-kind: ObjectStore
-metadata:
-  name: grafana-database
-  namespace: kube-monitoring
-spec:
-  configuration:
-    destinationPath: s3://nidr0x-homelab-backups/cloudnative-pg
-    endpointURL: https://de6356c843cfe00a0c3ff3b669892ca9.r2.cloudflarestorage.com
-    s3Credentials:
-      accessKeyId:
-        name: victoriametricsstack-oauth2
-        key: ACCESS_KEY_ID
-      secretAccessKey:
-        name: victoriametricsstack-oauth2
-        key: SECRET_ACCESS_KEY
-    data:
-      compression: bzip2
-      encryption: AES256
-    wal:
-      compression: bzip2
-      maxParallel: 4
-      encryption: AES256
-  retentionPolicy: "3d"
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
@@ -127,7 +102,7 @@ metadata:
   name: grafana-backup
   namespace: kube-monitoring
 spec:
-  schedule: "0 0 0 * * *"
+  schedule: "0 50 0 * * *"
   backupOwnerReference: self
   cluster:
     name: grafana-database
