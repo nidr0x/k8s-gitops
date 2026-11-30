@@ -30,7 +30,7 @@ spec:
               app.kubernetes.io/name: miniflux
       containers:
         - name: miniflux
-          image: miniflux/miniflux:2.3.5
+          image: miniflux/miniflux:2.3.6
           imagePullPolicy: IfNotPresent
           resources:
             requests:
