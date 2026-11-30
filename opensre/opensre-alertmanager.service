@@ -25,6 +25,13 @@ TimeoutStopSec=30
 KillMode=mixed
 TasksMax=16
 UMask=077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/carlos/opensre
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
 
 [Install]
 WantedBy=multi-user.target

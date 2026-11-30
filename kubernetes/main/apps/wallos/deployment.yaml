@@ -22,6 +22,9 @@ spec:
         options:
           - name: ndots
             value: "2"
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: prepare-data
           image: public.ecr.aws/docker/library/busybox:1.38.0
@@ -32,6 +35,9 @@ spec:
             - mkdir -p /data/db /data/logos
           securityContext:
             allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
             - name: wallos-data
               mountPath: /data
@@ -54,6 +60,16 @@ spec:
             - name: http
               containerPort: 80
               protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 15
           volumeMounts:
             - name: wallos-data
               mountPath: /var/www/html/db
