@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: workloads
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  description: Least-privilege project for homelab user workloads
+  destinations:
+    - namespace: adguardhome
+      server: https://kubernetes.default.svc
+    - namespace: homeassistant
+      server: https://kubernetes.default.svc
+    - namespace: homebridge
+      server: https://kubernetes.default.svc
+    - namespace: miniflux
+      server: https://kubernetes.default.svc
+    - namespace: n8n
+      server: https://kubernetes.default.svc
+    - namespace: pocket-id
+      server: https://kubernetes.default.svc
+    - namespace: teslamate
+      server: https://kubernetes.default.svc
+    - namespace: transmission
+      server: https://kubernetes.default.svc
+    - namespace: wallos
+      server: https://kubernetes.default.svc
+  sourceRepos:
+    - https://github.com/nidr0x/k8s-gitops
+    - https://community-charts.github.io/helm-charts
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: ""
+      kind: PersistentVolume
