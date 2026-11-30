@@ -40,6 +40,11 @@ spec:
         - name: transmission
           image: lscr.io/linuxserver/transmission:4.0.6-r4-ls320
           imagePullPolicy: Always
+          command:
+            - transmission-daemon
+            - --foreground
+            - --config-dir
+            - /config
           securityContext:
             runAsUser: 1001
             runAsGroup: 988
