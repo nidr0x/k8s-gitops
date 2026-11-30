@@ -36,7 +36,7 @@ jobs:
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
             --workdir /work \
-            ghcr.io/yannh/kubeconform:v0.6.7 \
+            ghcr.io/yannh/kubeconform:v0.6.7@sha256:0925177fb05b44ce18574076141b5c3d83235e1904d3f952182ac99ddc45762c \
             -strict \
             -summary \
             -kubernetes-version "$KUBERNETES_VERSION" \
@@ -79,15 +79,19 @@ jobs:
 
       - name: Install kustomize
         run: |
-          curl -sSL \
-            "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz" \
-            | tar -xz -C /usr/local/bin kustomize
+          set -euo pipefail
+          curl -fsSL \
+            -o /tmp/kustomize.tar.gz \
+            "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz"
+          echo "cb9e31198d3f63b44848bd0afc4c8efc56e6cfef9c93a4a39a211940e6decd61  /tmp/kustomize.tar.gz" | sha256sum -c -
+          tar -xz -C /usr/local/bin -f /tmp/kustomize.tar.gz kustomize
+          rm -f /tmp/kustomize.tar.gz
 
       - name: Render applications
         run: |
           set -euo pipefail
           : > rendered-manifests.yaml
-          git ls-files 'kubernetes/**/kustomization.yaml' \
+          git ls-files 'kubernetes/**/kustomization.yaml' 'argocd/route/kustomization.yaml' \
             | xargs -n1 dirname \
             | sort \
             | while IFS= read -r dir; do
@@ -102,7 +106,7 @@ jobs:
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
             --workdir /work \
-            ghcr.io/yannh/kubeconform:v0.6.7 \
+            ghcr.io/yannh/kubeconform:v0.6.7@sha256:0925177fb05b44ce18574076141b5c3d83235e1904d3f952182ac99ddc45762c \
             -strict \
             -summary \
             -ignore-missing-schemas \
@@ -111,3 +115,81 @@ jobs:
             -schema-location default \
             -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
             rendered-manifests.yaml
+
+  helm:
+    name: Validate Helm charts
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Resolve Kubernetes version
+        run: |
+          echo "KUBERNETES_VERSION=$(yq -r '.kubernetesVersion' talos/topf.yaml | sed 's/^v//')" >> "$GITHUB_ENV"
+
+      - name: Render Helm charts
+        run: |
+          set -euo pipefail
+          helm_tmp="$(mktemp -d)"
+          trap 'rm -rf "$helm_tmp"' EXIT
+          export HELM_CONFIG_HOME="$helm_tmp/config"
+          export HELM_CACHE_HOME="$helm_tmp/cache"
+          export HELM_DATA_HOME="$helm_tmp/data"
+
+          : > rendered-helm-manifests.yaml
+          for f in argocd/apps/*.yaml argocd/setup/argocd.yaml; do
+            app="$(yq -r '.metadata.name // ""' "$f")"
+            ns="$(yq -r '.spec.destination.namespace // "default"' "$f")"
+            count="$(yq -r '(.spec.sources // []) | length' "$f")"
+            for ((i = 0; i < count; i++)); do
+              chart="$(yq -r ".spec.sources[$i].chart // \"\"" "$f")"
+              [ -n "$chart" ] || continue
+              repo="$(yq -r ".spec.sources[$i].repoURL" "$f")"
+              ver="$(yq -r ".spec.sources[$i].targetRevision" "$f")"
+              rel="$(yq -r ".spec.sources[$i].helm.releaseName // \"\"" "$f")"
+              [ -n "$rel" ] || rel="$app"
+
+              args=(template "$rel")
+              if [[ "$repo" == http://* || "$repo" == https://* ]]; then
+                args+=("$chart" --repo "$repo")
+              else
+                args+=("oci://${repo%/}/$chart")
+              fi
+              args+=(--version "$ver" --namespace "$ns" --kube-version "$KUBERNETES_VERSION" --skip-tests)
+
+              while IFS= read -r vf; do
+                [ -n "$vf" ] || continue
+                vf="${vf#\$nidr0x-k8s-gitops/}"
+                args+=(-f "$vf")
+              done < <(yq -r ".spec.sources[$i].helm.valueFiles[]? // \"\"" "$f")
+
+              while IFS= read -r kv; do
+                [ -n "$kv" ] || continue
+                args+=(--set "$kv")
+              done < <(yq -r '.spec.sources['"$i"'].helm.parameters[]? | "\(.name)=\(.value)"' "$f")
+
+              printf -- '---\n' >> rendered-helm-manifests.yaml
+              helm "${args[@]}" >> rendered-helm-manifests.yaml
+            done
+          done
+
+      - name: Validate rendered Helm manifests
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --workdir /work \
+            ghcr.io/yannh/kubeconform:v0.6.7@sha256:0925177fb05b44ce18574076141b5c3d83235e1904d3f952182ac99ddc45762c \
+            -strict \
+            -summary \
+            -ignore-missing-schemas \
+            -skip CustomResourceDefinition,VMProbe \
+            -kubernetes-version "$KUBERNETES_VERSION" \
+            -schema-location default \
+            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            rendered-helm-manifests.yaml
