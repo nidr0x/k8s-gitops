@@ -77,31 +77,6 @@ spec:
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
-  name: n8n-database
-  namespace: n8n
-spec:
-  configuration:
-    destinationPath: s3://nidr0x-homelab-backups/cloudnative-pg
-    endpointURL: https://de6356c843cfe00a0c3ff3b669892ca9.r2.cloudflarestorage.com
-    s3Credentials:
-      accessKeyId:
-        name: n8n
-        key: ACCESS_KEY_ID
-      secretAccessKey:
-        name: n8n
-        key: SECRET_ACCESS_KEY
-    data:
-      compression: bzip2
-      encryption: AES256
-    wal:
-      compression: bzip2
-      maxParallel: 4
-      encryption: AES256
-  retentionPolicy: "7d"
----
-apiVersion: barmancloud.cnpg.io/v1
-kind: ObjectStore
-metadata:
   name: n8n-database-k2
   namespace: n8n
 spec:
@@ -130,7 +105,7 @@ metadata:
   name: n8n-backup
   namespace: n8n
 spec:
-  schedule: "0 0 0 * * *"
+  schedule: "0 20 0 * * *"
   backupOwnerReference: self
   cluster:
     name: n8n-database
