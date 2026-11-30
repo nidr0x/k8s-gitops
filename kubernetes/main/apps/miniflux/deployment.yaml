@@ -148,14 +148,11 @@ spec:
             matchLabels:
               app: nextflux
       containers:
+        # /usr/bin/caddy carries file capabilities, so dropping ALL capabilities
+        # with allowPrivilegeEscalation=false causes execve to fail with EPERM.
         - name: nextflux
           image: electh/nextflux:sha-a9f97de654d00f62cbbad877d583fae7cd76ec59
           imagePullPolicy: IfNotPresent
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
           resources:
             requests:
               cpu: 10m
