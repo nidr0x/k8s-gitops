@@ -9,7 +9,7 @@ spec:
   destination:
     namespace: pocket-id
     server: https://kubernetes.default.svc
-  project: everest
+  project: workloads
   source:
     path: kubernetes/main/apps/pocket-id/
     repoURL: https://github.com/nidr0x/k8s-gitops

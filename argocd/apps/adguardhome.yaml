@@ -9,7 +9,7 @@ spec:
   destination:
     namespace: adguardhome
     server: https://kubernetes.default.svc
-  project: everest
+  project: workloads
   source:
     path: kubernetes/main/apps/adguardhome/
     repoURL: https://github.com/nidr0x/k8s-gitops
