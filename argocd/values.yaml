@@ -137,32 +137,7 @@ global:
   domain: argocd.nidr0x.win
 
 dex:
-  nodeSelector:
-    kubernetes.io/os: linux
-  tolerations:
-    - key: node-role.kubernetes.io/control-plane
-      operator: Exists
-      effect: NoSchedule
-    - key: node-role.kubernetes.io/master
-      operator: Exists
-      effect: NoSchedule
-  affinity:
-    nodeAffinity:
-      preferredDuringSchedulingIgnoredDuringExecution:
-        - weight: 100
-          preference:
-            matchExpressions:
-              - key: bootstrap.argocd/enabled
-                operator: In
-                values:
-                  - "true"
-  topologySpreadConstraints:
-    - maxSkew: 1
-      topologyKey: kubernetes.io/hostname
-      whenUnsatisfiable: ScheduleAnyway
-      labelSelector:
-        matchLabels:
-          app.kubernetes.io/name: argocd-dex-server
+  enabled: false
 
 redis:
   nodeSelector:
@@ -191,6 +166,13 @@ redis:
       labelSelector:
         matchLabels:
           app.kubernetes.io/name: argocd-redis
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
 
 configs:
   params:
