@@ -3,7 +3,6 @@
   extends: [
     "config:recommended",
     "docker:enableMajor",
-    ":disableRateLimiting",
     ":dependencyDashboard",
     ":semanticCommits",
     ":timezone(Europe/Madrid)",
@@ -55,14 +54,6 @@
         "custom.regex",
       ],
       automerge: false,
-    },
-    {
-      description: "Keep GitHub Actions automerge enabled",
-      matchManagers: ["github-actions"],
-      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
-      automerge: true,
-      automergeType: "pr",
-      platformAutomerge: false,
     },
     {
       matchPackageNames: ["homebridge/homebridge"],

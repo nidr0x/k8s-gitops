@@ -117,7 +117,7 @@ tasks:
     cmd: talosctl --nodes {{.KUBERNETES_CONTROLLER}} upgrade-k8s --to {{.KUBERNETES_VERSION}}
     vars:
       KUBERNETES_CONTROLLER:
-        sh: talosctl config info --output json | jq --raw-output '.endpoints[]' | shuf -n 1
+        sh: talosctl config info --output json | jq --raw-output '.endpoints[]' | head -n 1
       KUBERNETES_VERSION:
         sh: yq '.kubernetesVersion' {{.TOPF_CONFIG_FILE}}
     preconditions:
@@ -125,22 +125,19 @@ tasks:
       - talosctl --nodes {{.KUBERNETES_CONTROLLER}} get machineconfig
       - talosctl config info
       - test -f {{.TALOSCONFIG}}
-      - which talosctl yq
+      - which talosctl yq jq
 
   reboot-node:
-    desc: Reboot Talos on a single node [CLUSTER=main] [IP=required] [MODE=default]
+    desc: Reboot Talos on a single node [IP=required] [MODE=default]
     cmds:
-      - task: down
       - talosctl --nodes {{.IP}} reboot --mode={{.MODE}}
       - talosctl --nodes {{.IP}} health --wait-timeout=10m --server=false
-      - task: up
     vars:
       MODE: '{{.MODE | default "default"}}'
     requires:
-      vars: [CLUSTER, IP]
+      vars: [IP]
     preconditions:
       - talosctl --nodes {{.IP}} get machineconfig
       - talosctl config info
-      - test -f {{.CLUSTER_DIR}}/cluster.env
       - test -f {{.TALOSCONFIG}}
       - which talosctl
