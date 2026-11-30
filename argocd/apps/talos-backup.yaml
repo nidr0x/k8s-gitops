@@ -4,6 +4,8 @@ metadata:
   name: talos-backup
   annotations:
     argocd.argoproj.io/sync-wave: "4"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
 spec:
   destination:
     namespace: talos-backup
