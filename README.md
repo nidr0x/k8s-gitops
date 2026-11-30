@@ -19,6 +19,7 @@ This inventory follows the application definitions in [`argocd/apps/`](argocd/ap
 
 - [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)
 - [Argo CD](https://github.com/argoproj/argo-cd)
+- [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter)
 - [cert-manager](https://github.com/cert-manager/cert-manager)
 - [Cilium](https://cilium.io/)
 - [cloudflared](https://github.com/cloudflare/cloudflared)
@@ -37,6 +38,7 @@ This inventory follows the application definitions in [`argocd/apps/`](argocd/ap
 - [n8n](https://n8n.io/)
 - [Node Local DNS](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)
 - [Node Problem Detector](https://github.com/kubernetes/node-problem-detector)
+- [Pocket ID](https://github.com/pocket-id/pocket-id)
 - [Proxmox CSI Plugin](https://github.com/sergelogvinov/proxmox-csi-plugin)
 - [Secret Reloader](https://github.com/stakater/Reloader)
 - [Spegel](https://github.com/spegel-org/spegel)
