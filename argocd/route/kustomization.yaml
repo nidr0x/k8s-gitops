@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: argocd
 resources:
   - http-route.yaml
+  - pocket-id-oidc-secret.yaml

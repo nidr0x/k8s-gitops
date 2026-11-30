@@ -36,26 +36,6 @@ spec:
         factor: 2
         maxDuration: 2m
   ignoreDifferences:
-    - group: cert-manager.io
-      kind: Certificate
-      jqPathExpressions:
-        - .status
-    - group: cert-manager.io
-      kind: ClusterIssuer
-      jqPathExpressions:
-        - .status
-    - group: external-secrets.io
-      kind: ExternalSecret
-      jqPathExpressions:
-        - .metadata.finalizers
-        - .spec.refreshInterval
-        - .spec.target.creationPolicy
-        - .spec.target.deletionPolicy
-        - .spec.data[]?.remoteRef.conversionStrategy
-        - .spec.data[]?.remoteRef.decodingStrategy
-        - .spec.data[]?.remoteRef.metadataPolicy
-        - .spec.data[]?.remoteRef.nullBytePolicy
-        - .status
     - group: ""
       kind: Secret
       name: cert-manager-webhook-ca
