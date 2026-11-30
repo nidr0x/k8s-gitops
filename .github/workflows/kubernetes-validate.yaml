@@ -48,7 +48,8 @@ jobs:
             argocd/argocd-project-everest.yaml \
             argocd/argocd-setup.yaml \
             argocd/namespace.yaml \
-            argocd/route/http-route.yaml
+            argocd/route/http-route.yaml \
+            argocd/route/pocket-id-oidc-secret.yaml
 
       - name: Check Argo CD source of truth
         run: |
