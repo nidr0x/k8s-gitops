@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: telltaledns-dns-lb
+  namespace: telltaledns
+  labels:
+    app.kubernetes.io/name: telltale
+    app.kubernetes.io/instance: telltaledns
+    homelab.nidr0x.dev/l2-announce: "true"
+  annotations:
+    "io.cilium/lb-ipam-ips": "192.168.1.243"
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  ports:
+    - name: dns-udp
+      port: 53
+      protocol: UDP
+      targetPort: dns-udp
+    - name: dns-tcp
+      port: 53
+      protocol: TCP
+      targetPort: dns-tcp
+  selector:
+    app.kubernetes.io/name: telltale
+    app.kubernetes.io/instance: telltaledns

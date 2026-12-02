@@ -22,6 +22,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: pocket-id
       server: https://kubernetes.default.svc
+    - namespace: telltaledns
+      server: https://kubernetes.default.svc
     - namespace: teslamate
       server: https://kubernetes.default.svc
     - namespace: transmission
@@ -31,6 +33,7 @@ spec:
   sourceRepos:
     - https://github.com/nidr0x/k8s-gitops
     - https://community-charts.github.io/helm-charts
+    - ghcr.io/paimonsoror/charts
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
