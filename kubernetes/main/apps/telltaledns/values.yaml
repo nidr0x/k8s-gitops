@@ -1,0 +1,273 @@
+mode: scaled
+
+cluster:
+  site: everest
+  bootstrapSecret:
+    existingSecret: telltaledns-cluster-bootstrap
+    key: bootstrap
+
+resolvers:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: "1"
+      memory: 256Mi
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: telltale
+              app.kubernetes.io/instance: telltaledns
+              app.kubernetes.io/component: resolver
+          topologyKey: kubernetes.io/hostname
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: telltale
+                app.kubernetes.io/instance: telltaledns
+                app.kubernetes.io/component: resolver
+            topologyKey: topology.kubernetes.io/zone
+        - weight: 80
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: telltale
+                app.kubernetes.io/instance: telltaledns
+                app.kubernetes.io/component: all
+            topologyKey: kubernetes.io/hostname
+
+image:
+  repository: ghcr.io/paimonsoror/telltale
+  tag: "0.9.0"
+  pullPolicy: IfNotPresent
+
+persistence:
+  enabled: false
+
+auth:
+  bootstrapAdmin:
+    existingSecret: telltaledns-admin
+    usernameKey: username
+    passwordKey: password
+    passwordHashKey: password-hash
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 96Mi
+  limits:
+    cpu: "2"
+    memory: 512Mi
+
+service:
+  dns:
+    type: ClusterIP
+    port: 53
+  api:
+    type: ClusterIP
+    port: 8053
+  metrics:
+    port: 9153
+
+networkPolicy:
+  enabled: false
+
+serviceMonitor:
+  enabled: false
+
+prometheusRule:
+  enabled: false
+
+grafanaDashboard:
+  enabled: false
+
+config: |
+  [api]
+  trusted_proxies = ["10.244.0.0/16"]
+
+  [dnssec]
+  mode = "validate"
+
+  [cache]
+  max_bytes = "32MiB"
+  max_ttl = 86400
+  serve_stale = true
+  prefetch = true
+
+  [telemetry.qlog]
+  retention_days = 14
+  retention_bytes = "512MiB"
+
+  [[upstream]]
+  name = "cloudflare-doh"
+  url = "https://dns.cloudflare.com/dns-query"
+  bootstrap = ["1.1.1.1", "1.0.0.1"]
+
+  [[upstream]]
+  name = "quad9-doh"
+  url = "https://dns.quad9.net/dns-query"
+  bootstrap = ["9.9.9.9", "149.112.112.112"]
+
+  [[upstream_group]]
+  name = "default"
+  members = ["cloudflare-doh", "quad9-doh"]
+  strategy = "parallel"
+
+  [local]
+  auto_ptr = true
+  default_ttl = 300
+
+  [[record]]
+  name = "unifi.lan"
+  type = "A"
+  value = "192.168.1.1"
+
+  [[record]]
+  name = "truenas.lan"
+  type = "A"
+  value = "192.168.1.10"
+
+  [[record]]
+  name = "everest.lan"
+  type = "A"
+  value = "192.168.1.11"
+
+  [[list]]
+  name = "oisd-full"
+  kind = "block"
+  url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_27.txt"
+
+  [[list]]
+  name = "adguard-dns"
+  kind = "block"
+  url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt"
+
+  [[list]]
+  name = "admiral"
+  kind = "block"
+  url = "https://raw.githubusercontent.com/LanikSJ/ubo-filters/main/filters/getadmiral-domains.txt"
+
+  [[list]]
+  name = "easylist-cookie"
+  kind = "block"
+  url = "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt"
+
+  [[list]]
+  name = "anudeepnd-allow"
+  kind = "allow"
+  url = "https://raw.githubusercontent.com/anudeepND/whitelist/master/domains/whitelist.txt"
+
+  [[list]]
+  name = "uhb-allow"
+  kind = "allow"
+  url = "https://raw.githubusercontent.com/Ultimate-Hosts-Blacklist/whitelist/master/domains.list"
+
+  [[list]]
+  name = "adguard-user-rules"
+  kind = "block"
+  rules = [
+    "@@||*.apple-cloudkit.com^",
+    "@@||*.apple-dns.net^",
+    "@@||*.apple-livephotoskit.com^",
+    "@@||*.apple.com^",
+    "@@||*.apzones.com^",
+    "@@||*.cdn-apple.com^",
+    "@@||*.cloud.answerhub.com^",
+    "@@||*.gc.apple.com^",
+    "@@||*.githubapp.com^",
+    "@@||*.gov^",
+    "@@||*.icloud-content.com^",
+    "@@||*.icloud.apple.com^",
+    "@@||*.icloud.com.cn^",
+    "@@||*.icloud.com^",
+    "@@||*.inc.com^",
+    "@@||*.itunes.com^",
+    "@@||*.iwork.apple.com^",
+    "@@||*.lenta.ru^",
+    "@@||*.smartsheet.com^",
+    "@@||ad.doubleclick.net^",
+    "@@||ads-resources.waze.com^$important",
+    "@@||adsassets.waze.com^$important",
+    "@@||ae01.alicdn.com^",
+    "@@||analytics.google.com^$important",
+    "@@||analytics.query.yahoo.com^$important",
+    "@@||api2.amplitude.com^$important",
+    "@@||app-measurement.com^$important",
+    "@@||app-site-association.cdn-apple.com^",
+    "@@||app-site-association.networking.apple^",
+    "@@||app.link^",
+    "@@||apple.com^",
+    "@@||bnc.lt^",
+    "@@||browser.pipe.aria.microsoft.com^",
+    "@@||certs.apple.com^",
+    "@@||clickserve.dartsearch.net^",
+    "@@||clk.tradedoubler.com^",
+    "@@||control.kochava.com^$important",
+    "@@||crl.apple.com^",
+    "@@||crl3.digicert.com^",
+    "@@||crl4.digicert.com^",
+    "@@||deviceenrollment.apple.com^",
+    "@@||doh.dns.apple.com^",
+    "@@||edge.activity.windows.com^",
+    "@@||enterprise.activity.windows.com^",
+    "@@||get3.adobe.com^",
+    "@@||go.redirectingat.com^$important",
+    "@@||humb.apple.com^",
+    "@@||iphonesubmissions.apple.com^",
+    "@@||iprofiles.apple.com^",
+    "@@||itunes.com^",
+    "@@||js-agent.newrelic.com^",
+    "@@||local^$important",
+    "@@||marketingplatform.google.com^$important",
+    "@@||mask-api.icloud.com^",
+    "@@||mask-h2.icloud.com^",
+    "@@||mask.apple-dns.net^",
+    "@@||mask.icloud.com^",
+    "@@||mcs-va-useast2a.tiktokv.com^$important",
+    "@@||mdmenrollment.apple.com^",
+    "@@||mobile.pipe.aria.microsoft.com^",
+    "@@||mon-va.tiktokv.com^$important",
+    "@@||newrelic.com^$important",
+    "@@||ocsp.apple.com^",
+    "@@||ocsp.digicert.cn^",
+    "@@||ocsp.digicert.com^",
+    "@@||ocsp2.apple.com^",
+    "@@||ojrq.net^",
+    "@@||one-time-offer.com^",
+    "@@||pirate-bay.net^",
+    "@@||pos-device.apple.com^",
+    "@@||quantcast.com^",
+    "@@||region1.app-measurement.com^$important",
+    "@@||rollbar.com^",
+    "@@||s.click.aliexpress.com^",
+    "@@||s.youtube.com^",
+    "@@||secure.quantserve.com^",
+    "@@||settings-win.data.microsoft.com^",
+    "@@||shareasale.com^$important",
+    "@@||slack-edge.com^",
+    "@@||slack.com^",
+    "@@||ssl.google-analytics.com^$important",
+    "@@||svocento.com^",
+    "@@||sync.richaudience.com^",
+    "@@||tags.tiqcdn.com^$important",
+    "@@||tc.tradetracker.net^",
+    "@@||teslarati-com-edge.ntv.io^",
+    "@@||track.effiliation.com^",
+    "@@||v10.events.data.microsoft.com^",
+    "@@||v10.vortex-win.data.microsoft.com^",
+    "@@||v20.events.data.microsoft.com^",
+    "@@||v20.vortex-win.data.microsoft.com^",
+    "@@||valid.apple.com^",
+    "@@||www.anrdoezrs.net^$important",
+    "@@||www.emjcd.com^$important",
+    "@@||www.google-analytics.com^$important",
+    "@@||www.googleadservices.com^",
+    "||awmdm.com^$important",
+    "||raw.githubusercontent.com^$dnstype=~A",
+  ]
