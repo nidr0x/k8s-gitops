@@ -124,3 +124,21 @@ spec:
       ports:
         - protocol: TCP
           port: 9443
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-doh-from-cilium-gateway
+  namespace: telltaledns
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: telltale
+      app.kubernetes.io/instance: telltaledns
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8443"
+              protocol: TCP
