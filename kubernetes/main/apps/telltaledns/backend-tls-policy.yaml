@@ -52,7 +52,7 @@ spec:
       name: telltaledns-dns
       sectionName: dns-doh
   validation:
-    hostname: doh-test.nidr0x.win
+    hostname: dns.nidr0x.win
     caCertificateRefs:
       - group: ""
         kind: ConfigMap

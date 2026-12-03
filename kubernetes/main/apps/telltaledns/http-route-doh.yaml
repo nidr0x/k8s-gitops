@@ -15,7 +15,7 @@ spec:
       namespace: gateway
       sectionName: https-gateway
   hostnames:
-    - "doh-test.nidr0x.win"
+    - "dns.nidr0x.win"
   rules:
     - matches:
         - path:
