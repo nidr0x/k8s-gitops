@@ -88,7 +88,7 @@ encrypted:
         name: zerossl-prod
         kind: ClusterIssuer
       dnsNames:
-        - doh-test.nidr0x.win
+        - dns.nidr0x.win
 
 networkPolicy:
   enabled: false
