@@ -43,6 +43,7 @@ This inventory follows the application definitions in [`argocd/apps/`](argocd/ap
 - [Secret Reloader](https://github.com/stakater/Reloader)
 - [Spegel](https://github.com/spegel-org/spegel)
 - [Talos Backup](https://github.com/siderolabs/talos-backup)
+- [TelltaleDNS](https://github.com/paimonsoror/telltaledns)
 - [TeslaMate](https://github.com/teslamate-org/teslamate)
 - [Transmission](https://github.com/transmission/transmission)
 - [Victoria Metrics K8s Stack](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack)
@@ -77,7 +78,7 @@ As part of my commitment to open-source communities, I offer these public servic
 **DNS-over-HTTPS (DoH)**
 🔗 `https://dns.nidr0x.win/dns-query`
 
-It is powered by [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome) + [Cloudflare](https://www.cloudflare.com). The configuration that uses is available [here](https://github.com/nidr0x/k8s-gitops/blob/master/kubernetes/main/apps/adguardhome/config/AdGuardHome.yaml)
+It is powered by [TelltaleDNS](https://github.com/paimonsoror/telltaledns) + [Cloudflare](https://www.cloudflare.com). The configuration it uses is available [here](https://github.com/nidr0x/k8s-gitops/blob/master/kubernetes/main/apps/telltaledns/values.yaml).
 
 ## 🏗️ Architecture Diagram
 
