@@ -3,13 +3,9 @@ kind: Service
 metadata:
   labels:
     app: adguardhome
-    homelab.nidr0x.dev/l2-announce: "true"
   name: adguardhome-http
-  annotations:
-    "io.cilium/lb-ipam-sharing-key": "dns"
-    "io.cilium/lb-ipam-ips": "192.168.1.241"
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   ports:
     - name: http
       port: 80
@@ -23,13 +19,9 @@ kind: Service
 metadata:
   labels:
     app: adguardhome
-    homelab.nidr0x.dev/l2-announce: "true"
   name: dns-tcp-udp
-  annotations:
-    "io.cilium/lb-ipam-sharing-key": "dns"
-    "io.cilium/lb-ipam-ips": "192.168.1.241"
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   ports:
     - name: dns-tcp
       port: 53

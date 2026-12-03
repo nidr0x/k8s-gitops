@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/instance: telltaledns
     homelab.nidr0x.dev/l2-announce: "true"
   annotations:
-    "io.cilium/lb-ipam-ips": "192.168.1.243"
+    "io.cilium/lb-ipam-ips": "192.168.1.241"
 spec:
   type: LoadBalancer
   externalTrafficPolicy: Local
