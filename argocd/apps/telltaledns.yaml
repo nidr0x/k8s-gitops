@@ -19,7 +19,7 @@ spec:
       targetRevision: master
       path: kubernetes/main/apps/telltaledns/
     - repoURL: ghcr.io/paimonsoror/charts
-      targetRevision: 0.9.0
+      targetRevision: 0.10.0
       chart: telltale
       helm:
         releaseName: telltaledns
