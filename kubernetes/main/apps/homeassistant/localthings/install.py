@@ -14,7 +14,7 @@ from urllib.request import urlopen
 COMMIT = "6795aea3cfa2e2b1415a1cfa2f373c1ad8c9b9e9"
 ARCHIVE_URL = f"https://github.com/mbillow/localthings/archive/{COMMIT}.tar.gz"
 # renovate: datasource=pypi depName=smartthings-local
-DEPENDENCY = "smartthings-local==0.1.25"
+DEPENDENCY = "smartthings-local==0.1.26"
 
 # Home Assistant 2026.8.3 provides these versions.  thinqconnect==1.0.13
 # still uses OpenSSL.crypto.X509Req, which was removed in pyOpenSSL 26.3.
