@@ -8,8 +8,6 @@ metadata:
 spec:
   description: Project for Everest
   destinations:
-    - namespace: adguardhome
-      server: https://kubernetes.default.svc
     - namespace: argocd
       server: https://kubernetes.default.svc
     - namespace: cert-manager
