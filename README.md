@@ -17,7 +17,6 @@ The primary goal of this repository, beyond self-hosting services on my own infr
 
 This inventory follows the application definitions in [`argocd/apps/`](argocd/apps/). Argo CD itself is bootstrapped from [`argocd/`](argocd/).
 
-- [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)
 - [Argo CD](https://github.com/argoproj/argo-cd)
 - [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter)
 - [cert-manager](https://github.com/cert-manager/cert-manager)
