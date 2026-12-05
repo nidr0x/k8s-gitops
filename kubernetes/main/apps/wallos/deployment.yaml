@@ -43,7 +43,7 @@ spec:
               mountPath: /data
       containers:
         - name: wallos
-          image: bellamy/wallos:5.13.0
+          image: bellamy/wallos:5.13.1
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
