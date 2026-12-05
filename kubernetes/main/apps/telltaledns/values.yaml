@@ -57,6 +57,11 @@ auth:
     passwordKey: password
     passwordHashKey: password-hash
 
+secretMounts:
+  - name: unifi
+    secretName: telltaledns-unifi
+    optional: true
+
 resources:
   requests:
     cpu: 100m
@@ -202,6 +207,20 @@ config: |
   name = "everest.lan"
   type = "A"
   value = "192.168.1.11"
+
+  [clients]
+  router_macs = true
+
+  [[router]]
+  name = "ucg-fiber"
+  type = "unifi"
+  url = "https://192.168.1.1"
+  api_key_file = "/etc/telltale-secrets/unifi/api_key"
+  site = "default"
+  interval_secs = 60
+  offline_days = 30
+  tls_ca = "/etc/telltale-secrets/unifi/ca.pem"
+  tls_server_name = "unifi.local"
 
   [[list]]
   name = "oisd-full"
