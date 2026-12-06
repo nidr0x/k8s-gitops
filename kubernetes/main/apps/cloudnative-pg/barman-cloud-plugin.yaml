@@ -922,13 +922,13 @@ metadata:
   namespace: cnpg-system
 spec:
   progressDeadlineSeconds: 600
-  replicas: 1
+  replicas: 2
   revisionHistoryLimit: 10
   selector:
     matchLabels:
       app: barman-cloud
   strategy:
-    type: Recreate
+    type: RollingUpdate
   template:
     metadata:
       labels:
@@ -967,7 +967,19 @@ spec:
             tcpSocket:
               port: 9090
             timeoutSeconds: 1
-          resources: {}
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            tcpSocket:
+              port: 9090
+            timeoutSeconds: 1
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -1050,3 +1062,14 @@ metadata:
   namespace: cnpg-system
 spec:
   selfSigned: {}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: barman-cloud-pdb
+  namespace: cnpg-system
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: barman-cloud

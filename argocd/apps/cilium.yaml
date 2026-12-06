@@ -23,6 +23,8 @@ spec:
         valueFiles:
           - $nidr0x-k8s-gitops/kubernetes/main/apps/cilium/values.yaml
   syncPolicy:
+    syncOptions:
+      - RespectIgnoreDifferences=true
     automated:
       prune: true
       selfHeal: true

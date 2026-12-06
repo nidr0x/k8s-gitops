@@ -78,7 +78,6 @@ spec:
               readOnly: true
       containers:
         - name: mosquitto
-          # renovate: datasource=docker depName=eclipse-mosquitto
           image: eclipse-mosquitto:2.1.4-alpine
           imagePullPolicy: IfNotPresent
           command:
