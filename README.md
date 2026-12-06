@@ -62,7 +62,7 @@ While most of my infrastructure and workloads are self-hosted I do rely upon the
 | [Cloudflare](https://www.cloudflare.com/)  | Domain & R2 (Database backups) & Cloudflare tunnels (exposing applications) & Oauth ( Zero Trust) | ~$10/yr              |
 | [GitHub](https://www.github.com/)          | Repository & CI/CD                                                                                | Free                 |
 | [Brevo](https://www.brevo.com/)            | SMTP email platform                                                                               | Free (up to 300/day) |
-| [ZeroSSL](https://www.zerossl.com/)        | Issuing SSL Certificates via Cert Manager                                                         | Free                 |
+| [Let's Encrypt](https://letsencrypt.org/)  | Issuing SSL Certificates via Cert Manager                                                         | Free                 |
 | [Doppler](https://www.doppler.com/)        | Secrets management platform                                                                       | Free                 |
 | [healthchecks.io](https://healthchecks.io) | Monitoring internet connectivity                                                                  | Free                 |
 
