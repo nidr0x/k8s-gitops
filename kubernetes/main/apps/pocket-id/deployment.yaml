@@ -6,9 +6,9 @@ metadata:
     app: pocket-id
     alerts.nidr0x.win/enabled: "true"
 spec:
-  replicas: 2
+  replicas: 1
   strategy:
-    type: RollingUpdate
+    type: Recreate
   selector:
     matchLabels:
       app: pocket-id
@@ -20,13 +20,6 @@ spec:
     spec:
       serviceAccountName: pocket-id
       automountServiceAccountToken: false
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
-          labelSelector:
-            matchLabels:
-              app: pocket-id
       securityContext:
         fsGroup: 1000
         runAsGroup: 1000
