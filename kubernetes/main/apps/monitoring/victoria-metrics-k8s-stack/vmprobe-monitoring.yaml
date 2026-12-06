@@ -13,6 +13,7 @@ spec:
     static:
       targets:
         - https://monitoring.nidr0x.win/grafana/api/health
+        - https://dns.nidr0x.win/dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
