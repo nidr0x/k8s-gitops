@@ -16,6 +16,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: n8n
       server: https://kubernetes.default.svc
+    - namespace: network-optimizer
+      server: https://kubernetes.default.svc
     - namespace: pocket-id
       server: https://kubernetes.default.svc
     - namespace: telltaledns
