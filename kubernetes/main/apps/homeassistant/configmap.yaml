@@ -35,6 +35,41 @@ data:
           - script
           - scene
           - persistent_notification
+        entity_globs:
+          # UniFi network hardware CPU/memory telemetry (hundreds of thousands of rows/week; monitored outside HA).
+          - sensor.*_cpu_utilization
+          - sensor.*_cpu_utilization_*
+          - sensor.*_memory_utilization
+          - sensor.*_memory_utilization_*
+        entities:
+          # High-frequency Solis Modbus diagnostic and raw electrical registers not used in dashboards or Energy.
+          - sensor.solis_s6_eh1p_last_modbus_success
+          - sensor.solis_s6_eh1p_clock_seconds
+          - sensor.solis_s6_eh1p_clock_minutes
+          - sensor.solis_s6_eh1p_pv_bus_voltage
+          - sensor.solis_s6_eh1p_backup_ac_voltage_phase_a
+          - sensor.solis_s6_eh1p_a_phase_voltage
+          - sensor.solis_s6_eh1p_a_phase_current
+          - sensor.solis_s6_eh1p_grid_frequency
+          - sensor.solis_s6_eh1p_battery_current_bms
+          - sensor.solis_s6_eh1p_battery_voltage_bms
+          - sensor.solis_s6_eh1p_battery_current
+          - sensor.solis_s6_eh1p_battery_power
+          - sensor.solis_s6_eh1p_pv_voltage_1
+          - sensor.solis_s6_eh1p_pv_voltage_2
+          - sensor.solis_s6_eh1p_pv_current_1
+          - sensor.solis_s6_eh1p_pv_power_1
+          - sensor.solis_s6_eh1p_inverting_rectifying_power
+          - sensor.solis_s6_eh1p_active_power
+          - sensor.solis_s6_eh1p_apparent_power
+          - sensor.solis_s6_eh1p_reactive_power
+          - sensor.solis_s6_eh1p_power_factor
+          # Wall Connector grid telemetry not used in dashboards.
+          - sensor.tesla_wall_connector_grid_frequency
+          - sensor.tesla_wall_connector_grid_voltage
+          # High-frequency TeslaMate driving telemetry already persisted in TeslaMate's own PostgreSQL DB.
+          - sensor.kitt_power
+          - sensor.kitt_heading
 
     frontend:
       themes: !include_dir_merge_named themes
