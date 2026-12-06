@@ -9,10 +9,10 @@ spec:
     namespace: gateway
     server: https://kubernetes.default.svc
   project: everest
-  sources:
-    - repoURL: https://github.com/nidr0x/k8s-gitops
-      targetRevision: master
-      path: kubernetes/main/apps/network/
+  source:
+    repoURL: https://github.com/nidr0x/k8s-gitops
+    targetRevision: master
+    path: kubernetes/main/apps/network/
   syncPolicy:
     syncOptions:
       - CreateNamespace=true

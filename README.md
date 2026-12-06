@@ -68,7 +68,7 @@ While most of my infrastructure and workloads are self-hosted I do rely upon the
 
 ## 📁 Repository structure
 
-The repository is organized into folders by application. Each folder contains the necessary manifest files to deploy the application on a Kubernetes cluster. The `argocd` folder contains files for setting up and managing ArgoCD.
+Kubernetes application manifests live under `kubernetes/main/apps/`, Argo CD configuration and app-of-apps definitions live under `argocd/`, Talos Linux node configurations live under `talos/`, OpenTofu infrastructure definitions live under `tofu/`, Day-0 cluster bootstrap docs live under `bootstrap/`, and OpenSRE manifests live under `opensre/`.
 
 ## 🌐 Public Services
 

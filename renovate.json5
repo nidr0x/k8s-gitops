@@ -3,7 +3,6 @@
   extends: [
     "config:recommended",
     "docker:enableMajor",
-    "docker:pinDigests",
     ":dependencyDashboard",
     ":semanticCommits",
     ":timezone(Europe/Madrid)",
@@ -23,6 +22,9 @@
   },
   kubernetes: {
     managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml$/"],
+  },
+  "pre-commit": {
+    enabled: true,
   },
   ignorePaths: ["**/*.sops.*", "talos/clusterconfig/**", "talos/db/**"],
   packageRules: [

@@ -13,6 +13,11 @@ concurrency:
   group: kubernetes-validate-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  # renovate: datasource=docker depName=ghcr.io/yannh/kubeconform
+  KUBECONFORM_IMAGE: ghcr.io/yannh/kubeconform:v0.6.7
+  CRDS_CATALOG_URL: "https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+
 jobs:
   argocd:
     name: Validate Argo CD manifests
@@ -36,12 +41,12 @@ jobs:
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
             --workdir /work \
-            ghcr.io/yannh/kubeconform:v0.6.7@sha256:0925177fb05b44ce18574076141b5c3d83235e1904d3f952182ac99ddc45762c \
+            "$KUBECONFORM_IMAGE" \
             -strict \
             -summary \
             -kubernetes-version "$KUBERNETES_VERSION" \
             -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            -schema-location "$CRDS_CATALOG_URL" \
             argocd/apps \
             argocd/setup/argocd.yaml \
             argocd/argocd-apps.yaml \
@@ -106,14 +111,14 @@ jobs:
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
             --workdir /work \
-            ghcr.io/yannh/kubeconform:v0.6.7@sha256:0925177fb05b44ce18574076141b5c3d83235e1904d3f952182ac99ddc45762c \
+            "$KUBECONFORM_IMAGE" \
             -strict \
             -summary \
             -ignore-missing-schemas \
             -skip VMProbe \
             -kubernetes-version "$KUBERNETES_VERSION" \
             -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            -schema-location "$CRDS_CATALOG_URL" \
             rendered-manifests.yaml
 
   helm:
@@ -184,12 +189,12 @@ jobs:
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
             --workdir /work \
-            ghcr.io/yannh/kubeconform:v0.6.7@sha256:0925177fb05b44ce18574076141b5c3d83235e1904d3f952182ac99ddc45762c \
+            "$KUBECONFORM_IMAGE" \
             -strict \
             -summary \
             -ignore-missing-schemas \
             -skip CustomResourceDefinition,VMProbe \
             -kubernetes-version "$KUBERNETES_VERSION" \
             -schema-location default \
-            -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+            -schema-location "$CRDS_CATALOG_URL" \
             rendered-helm-manifests.yaml
