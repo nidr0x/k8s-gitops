@@ -4,6 +4,7 @@ metadata:
   name: pocket-id-database
 spec:
   instances: 1
+  enablePDB: false
   imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-bookworm
   bootstrap:
     recovery:

@@ -38,7 +38,7 @@
     },
     {
       description: "Cert Manager",
-      matchPackageNames: ["cert-manager", "jetstack/cert-manager"],
+      matchPackageNames: ["cert-manager", "cert-manager/cert-manager"],
       groupName: "cert-manager",
     },
     {

@@ -15,13 +15,11 @@ ingress:
     originRequest:
       http2Origin: false
   - hostname: "*.nidr0x.win"
-    service: "https://cilium-gateway-internal.gateway.svc.cluster.local:443"
+    service: "https://cilium-gateway-external.gateway.svc.cluster.local:443"
     originRequest:
-      noTLSVerify: true
-      originServerName: "*.nidr0x.win"
+      originServerName: "gateway.nidr0x.win"
   - hostname: "nidr0x.win"
-    service: "https://cilium-gateway-internal.gateway.svc.cluster.local:443"
+    service: "https://cilium-gateway-external.gateway.svc.cluster.local:443"
     originRequest:
-      noTLSVerify: true
-      originServerName: "*.nidr0x.win"
+      originServerName: "nidr0x.win"
   - service: http_status:404

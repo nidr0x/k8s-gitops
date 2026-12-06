@@ -58,6 +58,7 @@ talos-*-amd64.json
 talconfig.json
 talos/talconfig
 talos/db/
+clusterconfig/
 talosconfig.yml
 kubeconfig.yml
 

@@ -6,65 +6,6 @@ spec:
   groups:
     - name: homelab-apps
       rules:
-        - alert: HomeAssistantConfigBackupMissing
-          record: ""
-          annotations:
-            description: The Home Assistant configuration CronJob has not completed successfully in the last 26 hours.
-            summary: Home Assistant configuration backup is stale or missing.
-          expr: |
-            absent(
-              kube_cronjob_status_last_successful_time{
-                job="kube-state-metrics",
-                namespace="homeassistant",
-                cronjob="homeassistant-config-backup"
-              }
-            )
-            or
-            time() - kube_cronjob_status_last_successful_time{
-              job="kube-state-metrics",
-              namespace="homeassistant",
-              cronjob="homeassistant-config-backup"
-            } > 26 * 3600
-          for: 15m
-          labels:
-            severity: critical
-            scope: homelab-apps
-        - alert: HomeAssistantConfigBackupFailed
-          record: ""
-          annotations:
-            description: A recent Home Assistant configuration backup Job has failed and has not been followed by a successful run yet.
-            summary: Home Assistant configuration backup failed.
-          expr: |
-            (
-              max by (namespace, job_name) (
-                kube_job_status_failed{
-                  job="kube-state-metrics",
-                  namespace="homeassistant",
-                  job_name=~"homeassistant-config-backup-.*"
-                }
-              ) > 0
-            )
-            and on (namespace, job_name)
-            (
-              time() - kube_job_created{
-                job="kube-state-metrics",
-                namespace="homeassistant",
-                job_name=~"homeassistant-config-backup-.*"
-              } < 26 * 3600
-            )
-            and on (namespace, job_name)
-            (
-              kube_job_complete{
-                job="kube-state-metrics",
-                namespace="homeassistant",
-                job_name=~"homeassistant-config-backup-.*",
-                condition="true"
-              } == 0
-            )
-          for: 5m
-          labels:
-            severity: warning
-            scope: homelab-apps
         - alert: HomeAssistantCNPGBackupMissing
           record: ""
           annotations:
@@ -88,27 +29,117 @@ spec:
           labels:
             severity: critical
             scope: homelab-apps
-        - alert: HomeAssistantCNPGBackupFailed
+        - alert: CNPGBackupStale
           record: ""
           annotations:
-            description: A recent CNPG backup for the Home Assistant database has entered the failed phase.
-            summary: Home Assistant CNPG backup failed.
+            description: No completed CNPG backup for cluster {{ $labels.cluster }} in namespace {{ $labels.namespace }} has been recorded in the last 26 hours.
+            summary: CNPG backup is stale or missing.
+          expr: |
+            time() - max by (namespace, cluster) (
+              cnpg_backup_status_stopped_at{cluster!="homeassistant-database"}
+            ) > 26 * 3600
+          for: 15m
+          labels:
+            severity: critical
+            scope: homelab-apps
+        - alert: CNPGBackupFailed
+          record: ""
+          annotations:
+            description: A recent CNPG backup for cluster {{ $labels.cluster }} in namespace {{ $labels.namespace }} has entered the failed phase.
+            summary: CNPG backup failed.
           expr: |
             cnpg_backup_status_phase{
-              namespace="homeassistant",
-              cluster="homeassistant-database",
               phase="failed"
             } == 1
             and on (namespace, name, cluster)
             (
-              time() - cnpg_backup_metadata_created{
-                namespace="homeassistant",
-                cluster="homeassistant-database"
-              } < 26 * 3600
+              time() - cnpg_backup_metadata_created < 26 * 3600
             )
           for: 5m
           labels:
             severity: warning
+            scope: homelab-apps
+        - alert: TalosEtcdBackupMissing
+          record: ""
+          annotations:
+            description: The Talos etcd backup CronJob has not completed successfully in the last 8 hours.
+            summary: Talos etcd backup is stale or missing.
+          expr: |
+            absent(
+              kube_cronjob_status_last_successful_time{
+                job="kube-state-metrics",
+                namespace="kube-system",
+                cronjob="talos-backup"
+              }
+            )
+            or
+            time() - kube_cronjob_status_last_successful_time{
+              job="kube-state-metrics",
+              namespace="kube-system",
+              cronjob="talos-backup"
+            } > 8 * 3600
+          for: 15m
+          labels:
+            severity: critical
+            scope: homelab-apps
+        - alert: TalosEtcdBackupFailed
+          record: ""
+          annotations:
+            description: A recent Talos etcd backup Job has failed and has not been followed by a successful run yet.
+            summary: Talos etcd backup failed.
+          expr: |
+            (
+              max by (namespace, job_name) (
+                kube_job_status_failed{
+                  job="kube-state-metrics",
+                  namespace="kube-system",
+                  job_name=~"talos-backup-.*"
+                }
+              ) > 0
+            )
+            and on (namespace, job_name)
+            (
+              time() - kube_job_created{
+                job="kube-state-metrics",
+                namespace="kube-system",
+                job_name=~"talos-backup-.*"
+              } < 8 * 3600
+            )
+            and on (namespace, job_name)
+            (
+              kube_job_complete{
+                job="kube-state-metrics",
+                namespace="kube-system",
+                job_name=~"talos-backup-.*",
+                condition="true"
+              } == 0
+            )
+          for: 5m
+          labels:
+            severity: warning
+            scope: homelab-apps
+        - alert: TelltaleDNSNoReadyResolvers
+          record: ""
+          annotations:
+            description: Deployment {{ $labels.deployment }} in namespace telltaledns has no available pods for longer than 5 minutes.
+            summary: TelltaleDNS has no ready resolver pods.
+          expr: |
+            max by (namespace, deployment, cluster) (
+              kube_deployment_spec_replicas{
+                job="kube-state-metrics",
+                namespace="telltaledns"
+              } > 0
+            )
+            unless on (namespace, deployment, cluster)
+            max by (namespace, deployment, cluster) (
+              kube_deployment_status_replicas_available{
+                job="kube-state-metrics",
+                namespace="telltaledns"
+              } > 0
+            )
+          for: 5m
+          labels:
+            severity: critical
             scope: homelab-apps
         - alert: HomeAssistantContainerOOMKilled
           record: ""

@@ -157,9 +157,10 @@ tasks:
   e2e:
     desc: End-to-end Talos plus Argo bootstrap [BOOTSTRAP_NODE=controlplane-01]
     cmds:
-      - task: talos:generate-config
-      - task: talos:apply-all-bootstrap
-      - task: talos:kubeconfig
+      - task: :talos:generate-config
+      - task: :talos:apply-all-bootstrap
+      - task: :talos:generate-talosconfig
+      - task: :talos:kubeconfig
         vars:
           BOOTSTRAP_NODE: "{{.BOOTSTRAP_NODE}}"
       - task: argocd

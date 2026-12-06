@@ -6,6 +6,7 @@ resources:
   - deployment.yaml
   - http-route.yaml
   - network-policies.yaml
+  - pdb.yaml
   - secret.yaml
   - service-account.yaml
   - service.yaml
