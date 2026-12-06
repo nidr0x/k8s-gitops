@@ -25,7 +25,7 @@ spec:
           # cross-namespace Secret references when a ReferenceGrant allows it,
           # so no copy has to be kept in sync in this namespace.
           - kind: Secret
-            name: prod-cert-zerossl
+            name: wildcard-nidr0x-win-tls
             namespace: cert-manager
       allowedRoutes:
         namespaces:
@@ -40,7 +40,7 @@ spec:
           # cross-namespace Secret references when a ReferenceGrant allows it,
           # so no copy has to be kept in sync in this namespace.
           - kind: Secret
-            name: prod-cert-zerossl
+            name: wildcard-nidr0x-win-tls
             namespace: cert-manager
       allowedRoutes:
         namespaces:

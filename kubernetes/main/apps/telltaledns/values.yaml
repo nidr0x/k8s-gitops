@@ -91,7 +91,7 @@ encrypted:
     certManager:
       enabled: true
       issuerRef:
-        name: zerossl-prod
+        name: letsencrypt-prod
         kind: ClusterIssuer
       dnsNames:
         - dns.nidr0x.win
