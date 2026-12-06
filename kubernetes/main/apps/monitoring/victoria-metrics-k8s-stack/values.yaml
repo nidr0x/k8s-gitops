@@ -83,6 +83,7 @@ victoria-metrics-operator:
 grafana:
   enabled: true
   image:
+    repository: docker.io/grafana/grafana
     tag: 13.0.1
   podAnnotations:
     nidr0x.win/grafana-datasource-rollout: preserve-uid-v1
@@ -101,6 +102,12 @@ grafana:
       watchMethod: LIST
     dashboards:
       enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
   envFromSecrets:
     - name: victoriametricsstack-oauth2
     - name: grafana-database-app
