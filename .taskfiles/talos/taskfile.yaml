@@ -10,6 +10,7 @@ vars:
   KUBECONFIG: "{{.ROOT_DIR}}/talos/kubeconfig"
 
 env:
+  KUBECONFIG: "{{.KUBECONFIG}}"
   TALOSCONFIG: "{{.TALOSCONFIG}}"
 
 tasks:
@@ -19,7 +20,7 @@ tasks:
     vars:
       BOOTSTRAP_NODE: '{{.BOOTSTRAP_NODE | default "controlplane-01"}}'
       BOOTSTRAP_IP:
-        sh: yq '.nodes[] | select(.host == "{{.BOOTSTRAP_NODE}}") | .ip' {{.TOPF_CONFIG_FILE}}
+        sh: yq -r '.nodes[] | select(.host == "{{.BOOTSTRAP_NODE}}") | .ip' {{.TOPF_CONFIG_FILE}}
     preconditions:
       - test -f {{.TALOSCONFIG}}
       - talosctl --nodes {{.BOOTSTRAP_IP}} get machineconfig
@@ -93,15 +94,15 @@ tasks:
     desc: Upgrade Talos on a single node [IP=required]
     cmds:
       - |
-        TALOS_VERSION=$(yq '.talosVersion' {{.TOPF_CONFIG_FILE}})
-        NODE_NAME=$(kubectl get nodes -o jsonpath='{range .items[*]}{@.status.addresses[?(@.type=="InternalIP")].address}{"\t"}{@.metadata.name}{"\n"}{end}' | grep "^{{.IP}}" | cut -f2)
+        TALOS_VERSION=$(yq -r '.talosVersion' {{.TOPF_CONFIG_FILE}})
+        NODE_NAME=$(kubectl get nodes -o jsonpath='{range .items[*]}{@.status.addresses[?(@.type=="InternalIP")].address}{"\t"}{@.metadata.name}{"\n"}{end}' | awk -v ip="{{.IP}}" '$1 == ip { print $2; exit }')
         TALOS_SCHEMATIC_ID=$(kubectl get node ${NODE_NAME} --output=jsonpath='{.metadata.annotations.extensions\.talos\.dev/schematic}')
         TALOS_SECUREBOOT=$(talosctl --nodes {{.IP}} get securitystate --output=jsonpath='{.spec.secureBoot}')
         SECURE_BOOT_SUFFIX=""
         if [ "$TALOS_SECUREBOOT" = "true" ]; then
           SECURE_BOOT_SUFFIX="-secureboot"
         fi
-        talosctl --nodes {{.IP}} upgrade --image="factory.talos.dev/installer${SECURE_BOOT_SUFFIX}/${TALOS_SCHEMATIC_ID}:${TALOS_VERSION}" --timeout=10m
+        talosctl --nodes {{.IP}} upgrade --image="factory.talos.dev/metal-installer${SECURE_BOOT_SUFFIX}/${TALOS_SCHEMATIC_ID}:${TALOS_VERSION}" --timeout=10m
       - talosctl --nodes {{.IP}} health --wait-timeout=10m --server=false
     requires:
       vars: [IP]

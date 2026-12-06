@@ -55,7 +55,7 @@ jobs:
         run: |
           if grep -R -n --include='*.yaml' \
             'repoURL: https://github.com/nidr0x/homelab' \
-            argocd/apps argocd/setup; then
+            argocd/apps argocd/setup argocd/argocd-*.yaml; then
             echo "Argo CD applications must use k8s-gitops as their source repository."
             exit 1
           fi

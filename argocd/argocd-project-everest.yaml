@@ -18,38 +18,17 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: csi-driver-nfs
       server: https://kubernetes.default.svc
-    - namespace: default
-      server: https://kubernetes.default.svc
     - namespace: gateway
-      server: https://kubernetes.default.svc
-    - namespace: homeassistant
-      server: https://kubernetes.default.svc
-    - namespace: homebridge
       server: https://kubernetes.default.svc
     - namespace: kube-monitoring
       server: https://kubernetes.default.svc
     - namespace: kube-system
       server: https://kubernetes.default.svc
-    - namespace: kubelet-serving-cert-approver
-      server: https://kubernetes.default.svc
     - namespace: kyverno
-      server: https://kubernetes.default.svc
-    - namespace: miniflux
-      server: https://kubernetes.default.svc
-    - namespace: n8n
-      server: https://kubernetes.default.svc
-    - namespace: pocket-id
       server: https://kubernetes.default.svc
     - namespace: talos-backup
       server: https://kubernetes.default.svc
-    - namespace: teslamate
-      server: https://kubernetes.default.svc
-    - namespace: transmission
-      server: https://kubernetes.default.svc
-    - namespace: wallos
-      server: https://kubernetes.default.svc
   sourceRepos:
-    - https://community-charts.github.io/helm-charts
     - https://github.com/cert-manager/cert-manager.git
     - https://github.com/nidr0x/k8s-gitops
     - https://cloudnative-pg.github.io/charts
