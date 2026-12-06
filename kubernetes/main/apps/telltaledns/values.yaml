@@ -209,6 +209,11 @@ config: |
   type = "A"
   value = "192.168.1.11"
 
+  [[record]]
+  name = "dns.nidr0x.win"
+  type = "A"
+  value = "192.168.1.221"
+
   [clients]
   router_macs = true
 
