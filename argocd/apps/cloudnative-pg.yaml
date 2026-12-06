@@ -26,7 +26,6 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ServerSideApply=true
-      - RespectIgnoreDifferences=true
     automated:
       prune: true
       selfHeal: true
