@@ -27,9 +27,10 @@ data:
             unique_id: everest_camaras_no_disponibles
             device_class: problem
             state: >-
+              {% set protect = integration_entities('unifiprotect') %}
               {% set ns = namespace(found=false) %}
               {% for entity in states.camera %}
-                {% if entity.state in ['unknown', 'unavailable'] %}
+                {% if entity.entity_id in protect and entity.state in ['unknown', 'unavailable'] %}
                   {% set ns.found = true %}
                 {% endif %}
               {% endfor %}
@@ -61,16 +62,14 @@ data:
               {% set grace_active = startup not in ['unknown', 'unavailable', ''] and
                 (as_timestamp(now()) - as_timestamp(startup, 0)) < 600 %}
               {% set required = [
-                'person.casa',
+                'zone.home',
                 'lock.aqara_smart_lock_u200',
-                'camera.entrada_exterior_high_resolution_channel',
-                'camera.g5_turret_ultra_high_resolution_channel',
                 'sensor.energia_circuito_shelly_acumulada',
                 'sensor.energia_coche_tesla_acumulada',
                 'sensor.potencia_circuito_shelly',
                 'sensor.potencia_coche_tesla',
                 'group.baterias_criticas'
-              ] %}
+              ] + (states.camera | map(attribute='entity_id') | select('in', integration_entities('unifiprotect')) | list) %}
               {% set ns = namespace(unavailable=false) %}
               {% for entity_id in required %}
                 {% if states(entity_id) in ['unknown', 'unavailable'] %}
@@ -81,16 +80,14 @@ data:
             attributes:
               unavailable_entities: >-
                 {% set required = [
-                  'person.casa',
+                  'zone.home',
                   'lock.aqara_smart_lock_u200',
-                  'camera.entrada_exterior_high_resolution_channel',
-                  'camera.g5_turret_ultra_high_resolution_channel',
                   'sensor.energia_circuito_shelly_acumulada',
                   'sensor.energia_coche_tesla_acumulada',
                   'sensor.potencia_circuito_shelly',
                   'sensor.potencia_coche_tesla',
                   'group.baterias_criticas'
-                ] %}
+                ] + (states.camera | map(attribute='entity_id') | select('in', integration_entities('unifiprotect')) | list) %}
                 {% set ns = namespace(entities=[]) %}
                 {% for entity_id in required %}
                   {% if states(entity_id) in ['unknown', 'unavailable'] %}
@@ -100,16 +97,14 @@ data:
                 {{ ns.entities | join(', ') if ns.entities else 'ninguna' }}
               unavailable_count: >-
                 {% set required = [
-                  'person.casa',
+                  'zone.home',
                   'lock.aqara_smart_lock_u200',
-                  'camera.entrada_exterior_high_resolution_channel',
-                  'camera.g5_turret_ultra_high_resolution_channel',
                   'sensor.energia_circuito_shelly_acumulada',
                   'sensor.energia_coche_tesla_acumulada',
                   'sensor.potencia_circuito_shelly',
                   'sensor.potencia_coche_tesla',
                   'group.baterias_criticas'
-                ] %}
+                ] + (states.camera | map(attribute='entity_id') | select('in', integration_entities('unifiprotect')) | list) %}
                 {% set ns = namespace(count=0) %}
                 {% for entity_id in required %}
                   {% if states(entity_id) in ['unknown', 'unavailable'] %}
