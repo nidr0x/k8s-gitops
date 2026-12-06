@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: network-optimizer
+  labels:
+    app: network-optimizer
+    alerts.nidr0x.win/enabled: "true"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  selector:
+    matchLabels:
+      app: network-optimizer
+  template:
+    metadata:
+      labels:
+        app: network-optimizer
+        alerts.nidr0x.win/enabled: "true"
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: prepare-data
+          image: public.ecr.aws/docker/library/busybox:1.38.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - mkdir -p /data/data /data/ssh-keys /data/logs
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: network-optimizer-data
+              mountPath: /data
+      containers:
+        - name: network-optimizer
+          image: ghcr.io/ozark-connect/network-optimizer:2.11.7
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+          env:
+            - name: TZ
+              value: "Europe/Madrid"
+            - name: REVERSE_PROXIED_HOST_NAME
+              value: "optimizer.nidr0x.win"
+            - name: IPERF3_SERVER_ENABLED
+              value: "false"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 2Gi
+          ports:
+            - name: http
+              containerPort: 8042
+              protocol: TCP
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: network-optimizer-data
+              mountPath: /app/data
+              subPath: data
+            - name: network-optimizer-data
+              mountPath: /app/ssh-keys
+              subPath: ssh-keys
+            - name: network-optimizer-data
+              mountPath: /app/logs
+              subPath: logs
+      volumes:
+        - name: network-optimizer-data
+          persistentVolumeClaim:
+            claimName: network-optimizer-data
