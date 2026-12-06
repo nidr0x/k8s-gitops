@@ -15,9 +15,6 @@ spec:
     - repoURL: https://github.com/nidr0x/k8s-gitops
       targetRevision: master
       ref: nidr0x-k8s-gitops
-    - repoURL: https://github.com/nidr0x/k8s-gitops
-      targetRevision: master
-      path: kubernetes/main/apps/monitoring/metrics-server/
     - repoURL: https://kubernetes-sigs.github.io/metrics-server/
       targetRevision: 3.14.0
       chart: metrics-server
