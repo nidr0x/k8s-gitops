@@ -309,14 +309,12 @@ vmagent:
     statefulStorage:
       volumeClaimTemplate:
         spec:
-          storageClassName: proxmox-k8s-lvm
+          storageClassName: proxmox-k2-zfs
           accessModes:
             - ReadWriteOnce
           resources:
             requests:
               storage: 5Gi
-    nodeSelector:
-      kubernetes.io/hostname: worker-01
     # The apiserver /metrics response is ~18 MiB, above the 16 MiB default.
     extraArgs:
       promscrape.maxScrapeSize: "67108864"
@@ -402,14 +400,12 @@ alertmanager:
     storage:
       volumeClaimTemplate:
         spec:
-          storageClassName: proxmox-k8s-lvm
+          storageClassName: proxmox-k2-zfs
           accessModes:
             - ReadWriteOnce
           resources:
             requests:
               storage: 1Gi
-    nodeSelector:
-      kubernetes.io/hostname: worker-01
     resources:
       requests:
         cpu: 20m

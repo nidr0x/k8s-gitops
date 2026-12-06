@@ -38,18 +38,6 @@
       groupSlug: null,
     },
     {
-      description: "Disable broad automerge for non-GitHub-Actions updates",
-      matchUpdateTypes: ["minor", "patch", "pin", "digest"],
-      matchManagers: [
-        "argocd",
-        "dockerfile",
-        "helm-values",
-        "kubernetes",
-        "custom.regex",
-      ],
-      automerge: false,
-    },
-    {
       matchPackageNames: ["homebridge/homebridge"],
       versioning: "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$",
     },
