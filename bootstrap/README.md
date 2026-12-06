@@ -2,7 +2,7 @@
 
 This repository keeps Day-0 intentionally small:
 
-1. bootstrap Talos (`topf apply --auto-bootstrap`, writing `talos/kubeconfig`)
+1. bootstrap Talos (`topf apply --auto-bootstrap`), then generate `talos/talosconfig` (`task talos:generate-talosconfig`) and fetch `talos/kubeconfig` (`task talos:kubeconfig`)
 2. install the Cilium datapath directly before Argo CD (`apply-cilium-bootstrap`)
 3. label one control-plane node for Argo CD bootstrap scheduling
 4. install Argo CD core directly
