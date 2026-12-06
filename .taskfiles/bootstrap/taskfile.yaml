@@ -84,7 +84,7 @@ tasks:
       - |
         echo
         echo "== Argo CD pods still on control planes =="
-        kubectl get pods -n argocd -o wide --no-headers | awk '$7 ~ /^controlplane-/ { print } END { if (NR == 0) print "none" }'
+        kubectl get pods -n argocd -o wide --no-headers | awk '$7 ~ /^controlplane-/ { print; found = 1 } END { if (!found) print "none" }'
     preconditions:
       - kubectl get pods -n argocd
       - kubectl get application.argoproj.io cilium -n argocd

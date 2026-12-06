@@ -40,7 +40,7 @@ tasks:
     desc: Sync ExternalSecret resource
     summary: |
       Args:
-        NS: Namespace the PVC is in (default: default)
+        NS: Namespace the ExternalSecret is in (default: default)
         NAME: ExternalSecret to sync (default: all secrets)
     silent: true
     vars:
@@ -49,7 +49,7 @@ tasks:
     cmds:
       - |
         {{if eq .NAME ""}}
-        kubectl get externalsecret.external-secrets.io --all-namespaces --no-headers -A | awk '{print $1, $2}' \
+        kubectl get externalsecret.external-secrets.io --all-namespaces --no-headers | awk '{print $1, $2}' \
           | xargs --max-procs=2 -n 2 bash -c 'echo "Namespace: $0, Name: $1"; kubectl --namespace $0 annotate externalsecret.external-secrets.io $1 force-sync=$(date +%s) --overwrite'
         {{else}}
         kubectl --namespace {{.NS}} annotate externalsecret.external-secrets.io {{.NAME}} force-sync=$(date +%s) --overwrite
