@@ -34,6 +34,7 @@ This inventory follows the application definitions in [`argocd/apps/`](argocd/ap
 - [Kyverno](https://kyverno.io/)
 - [Metrics Server](https://github.com/kubernetes-sigs/metrics-server)
 - [n8n](https://n8n.io/)
+- [Network Optimizer](https://github.com/Ozark-Connect/NetworkOptimizer)
 - [Node Local DNS](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)
 - [Node Problem Detector](https://github.com/kubernetes/node-problem-detector)
 - [Pocket ID](https://github.com/pocket-id/pocket-id)
