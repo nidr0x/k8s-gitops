@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 # renovate: datasource=git-refs depName=mbillow/localthings
-COMMIT = "6795aea3cfa2e2b1415a1cfa2f373c1ad8c9b9e9"
+COMMIT = "93fb4cb7bb7e29f9429af4f1fd6e25a05b4950bb"
 ARCHIVE_URL = f"https://github.com/mbillow/localthings/archive/{COMMIT}.tar.gz"
 # renovate: datasource=pypi depName=smartthings-local
 DEPENDENCY = "smartthings-local==0.1.26"
