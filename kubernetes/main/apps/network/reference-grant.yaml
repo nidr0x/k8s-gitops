@@ -11,4 +11,4 @@ spec:
   to:
     - group: ""
       kind: Secret
-      name: prod-cert-zerossl
+      name: wildcard-nidr0x-win-tls

@@ -18,7 +18,7 @@ spec:
       tls:
         certificateRefs:
           - kind: Secret
-            name: prod-cert-zerossl
+            name: wildcard-nidr0x-win-tls
             namespace: cert-manager
       allowedRoutes:
         namespaces:
@@ -30,7 +30,7 @@ spec:
       tls:
         certificateRefs:
           - kind: Secret
-            name: prod-cert-zerossl
+            name: wildcard-nidr0x-win-tls
             namespace: cert-manager
       allowedRoutes:
         namespaces:
