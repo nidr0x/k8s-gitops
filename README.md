@@ -30,7 +30,6 @@ This inventory follows the application definitions in [`argocd/apps/`](argocd/ap
 - [Miniflux](https://miniflux.app/)
 - [Nextflux](https://github.com/electh/nextflux)
 - [Home Assistant](https://github.com/home-assistant/docker)
-- [Homebridge](https://homebridge.io/)
 - [Kubelet Serving Cert Approver](https://github.com/alex1989hu/kubelet-serving-cert-approver)
 - [Kyverno](https://kyverno.io/)
 - [Metrics Server](https://github.com/kubernetes-sigs/metrics-server)

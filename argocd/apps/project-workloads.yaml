@@ -12,8 +12,6 @@ spec:
   destinations:
     - namespace: homeassistant
       server: https://kubernetes.default.svc
-    - namespace: homebridge
-      server: https://kubernetes.default.svc
     - namespace: miniflux
       server: https://kubernetes.default.svc
     - namespace: n8n
