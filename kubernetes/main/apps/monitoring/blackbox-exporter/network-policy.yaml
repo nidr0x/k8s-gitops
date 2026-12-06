@@ -33,9 +33,19 @@ spec:
           rules:
             dns:
               - matchName: monitoring.nidr0x.win
+              - matchName: dns.nidr0x.win
     - toFQDNs:
         - matchName: monitoring.nidr0x.win
+        - matchName: dns.nidr0x.win
       toPorts:
         - ports:
             - port: "443"
+              protocol: TCP
+    - toCIDR:
+        - 192.168.1.241/32
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: UDP
+            - port: "53"
               protocol: TCP

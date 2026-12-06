@@ -35,3 +35,31 @@ spec:
           annotations:
             description: Public endpoint {{ $labels.instance }} has failed HTTP probes for at least five minutes.
             summary: A public service endpoint is unavailable.
+        - alert: TelltaleDNSLanUnavailable
+          expr: |
+            absent(probe_success{job="dns-lan-health"})
+            or
+            min by (instance) (probe_success{job="dns-lan-health"}) == 0
+          for: 3m
+          labels:
+            severity: critical
+            scope: homelab-apps
+          annotations:
+            description: LAN DNS endpoint {{ $labels.instance }} has failed DNS probes for at least three minutes.
+            summary: Primary LAN DNS (192.168.1.241) is unavailable.
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMProbe
+metadata:
+  name: dns-lan-health
+spec:
+  jobName: dns-lan-health
+  interval: 30s
+  scrapeTimeout: 5s
+  module: dns_lan
+  vmProberSpec:
+    url: blackbox-exporter-prometheus-blackbox-exporter.kube-monitoring.svc:9115
+  targets:
+    static:
+      targets:
+        - 192.168.1.241:53

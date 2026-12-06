@@ -1,5 +1,25 @@
 automountServiceAccountToken: false
 
+config:
+  modules:
+    http_2xx:
+      prober: http
+      timeout: 5s
+      http:
+        valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+        follow_redirects: true
+        preferred_ip_protocol: "ip4"
+    dns_lan:
+      prober: dns
+      timeout: 5s
+      dns:
+        query_name: "unifi.lan"
+        query_type: "A"
+        preferred_ip_protocol: "ip4"
+        transport_protocol: "udp"
+        valid_rcodes:
+          - NOERROR
+
 resources:
   requests:
     cpu: 20m

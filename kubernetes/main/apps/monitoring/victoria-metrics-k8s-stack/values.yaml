@@ -101,7 +101,8 @@ grafana:
       skipReload: true
       watchMethod: LIST
     dashboards:
-      enabled: false
+      enabled: true
+      searchNamespace: ALL
   resources:
     requests:
       cpu: 50m
