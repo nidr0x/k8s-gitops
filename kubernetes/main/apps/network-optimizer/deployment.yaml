@@ -55,6 +55,15 @@ spec:
               value: "optimizer.nidr0x.win"
             - name: IPERF3_SERVER_ENABLED
               value: "false"
+            - name: TRUSTED_PROXIES
+              value: "10.244.0.0/16"
+            - name: TRUSTED_PROXY_HOPS
+              value: "2"
+            - name: NETOPT_FED_POCKET_ID_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: network-optimizer-oidc
+                  key: clientSecret
           resources:
             requests:
               cpu: 100m
@@ -97,7 +106,16 @@ spec:
             - name: network-optimizer-data
               mountPath: /app/logs
               subPath: logs
+            - name: network-optimizer-oidc
+              mountPath: /app/config
+              readOnly: true
       volumes:
         - name: network-optimizer-data
           persistentVolumeClaim:
             claimName: network-optimizer-data
+        - name: network-optimizer-oidc
+          secret:
+            secretName: network-optimizer-oidc
+            items:
+              - key: identity.json
+                path: identity.json
