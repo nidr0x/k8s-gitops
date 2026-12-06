@@ -1,5 +1,3 @@
-// Generated from Cloudflare MCP on 2026-12-06 for nidr0x.win
-
 import {
   to = cloudflare_zone.nidr0x_win
   id = "e9805115c69cf5984ca29eea02f7aadd"

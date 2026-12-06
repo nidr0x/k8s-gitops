@@ -1,5 +1,3 @@
-// Generated from Cloudflare MCP on 2026-12-06 for nidr0x.win
-
 resource "cloudflare_dns_record" "cname_16b1b1d8" {
   zone_id = local.nidr0x_win_zone_id
   name    = "dietpi.nidr0x.win"
