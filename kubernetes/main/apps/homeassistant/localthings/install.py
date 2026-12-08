@@ -12,7 +12,9 @@ from urllib.request import urlopen
 
 # renovate: datasource=github-releases depName=mbillow/localthings
 VERSION = "v0.41.0"
-ARCHIVE_URL = f"https://github.com/mbillow/localthings/archive/refs/tags/{VERSION}.tar.gz"
+ARCHIVE_URL = (
+    f"https://github.com/mbillow/localthings/archive/refs/tags/{VERSION}.tar.gz"
+)
 # renovate: datasource=pypi depName=smartthings-local
 DEPENDENCY = "smartthings-local==0.1.26"
 
