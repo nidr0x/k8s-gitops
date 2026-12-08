@@ -1,30 +1,44 @@
 {
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
   packageRules: [
-    {
-      matchDatasources: ["docker"],
-      commitMessageTopic: "image {{depName}}",
-      groupName: "docker",
-    },
     {
       matchManagers: ["github-actions"],
       groupName: "github-actions",
     },
     {
+      description: "TelltaleDNS (chart and image together)",
+      matchPackageNames: ["/^ghcr\\.io\\/paimonsoror\\//"],
+      groupName: "telltale",
+    },
+    {
       description: "Kubernetes Core & Talos (Critical - No Automerge)",
-      matchPackageNames: ["kubernetes", "kubelet", "kubectl"],
-      matchPackagePrefixes: ["ghcr.io/siderolabs/", "siderolabs/", "talos"],
+      matchPackageNames: [
+        "kubernetes",
+        "kubelet",
+        "kubectl",
+        "rancher/system-upgrade-controller",
+        "/^ghcr\\.io\\/siderolabs\\//",
+        "/^siderolabs\\//",
+        "/^talos/",
+      ],
       groupName: "kubernetes-core",
       automerge: false,
     },
     {
       description: "ArgoCD",
-      matchPackagePrefixes: ["quay.io/argoproj/", "argoproj/"],
+      matchPackageNames: ["/^quay\\.io\\/argoproj\\//", "/^argoproj\\//"],
       groupName: "argocd",
     },
     {
       description: "Monitoring Stack",
-      matchPackageNames: ["victoria-metrics-k8s-stack"],
-      matchPackagePrefixes: ["prometheus", "grafana", "victoria-metrics"],
+      matchPackageNames: [
+        "kube-prometheus-stack",
+        "prometheus-operator",
+        "victoria-metrics-k8s-stack",
+        "/^prometheus/",
+        "/^grafana/",
+        "/^victoria-metrics/",
+      ],
       groupName: "monitoring",
     },
     {

@@ -7,11 +7,11 @@
     ":semanticCommits",
     ":timezone(Europe/Madrid)",
     "helpers:pinGitHubActionDigests",
-    "github>nidr0x/k8s-gitops//.renovate/labels.json5",
-    "github>nidr0x/k8s-gitops//.renovate/customManagers.json5",
-    "github>nidr0x/k8s-gitops//.renovate/automerge.json5",
-    "github>nidr0x/k8s-gitops//.renovate/commitMessage.json5",
-    "github>nidr0x/k8s-gitops//.renovate/groups.json5",
+    "local>nidr0x/k8s-gitops//.renovate/labels.json5",
+    "local>nidr0x/k8s-gitops//.renovate/customManagers.json5",
+    "local>nidr0x/k8s-gitops//.renovate/automerge.json5",
+    "local>nidr0x/k8s-gitops//.renovate/commitMessage.json5",
+    "local>nidr0x/k8s-gitops//.renovate/groups.json5",
   ],
   dependencyDashboardTitle: "Renovate Dashboard 🤖",
   branchTopic: "{{depName}}-{{newVersion}}",
@@ -23,22 +23,18 @@
   kubernetes: {
     managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml$/"],
   },
-  "pre-commit": {
-    enabled: true,
-  },
   ignorePaths: ["**/*.sops.*", "talos/clusterconfig/**", "talos/db/**"],
+  minimumReleaseAge: "3 days",
   packageRules: [
     {
-      description: "Keep selected docker updates separate",
-      matchPackageNames: [
-        "curlimages/curl",
-        "ghcr.io/cloudnative-pg/plugin-barman-cloud",
-        "ghcr.io/sergelogvinov/charts/proxmox-csi-plugin",
-        "ghcr.io/spegel-org/helm-charts/spegel",
-        "homeassistant/home-assistant",
-      ],
-      groupName: null,
-      groupSlug: null,
+      description: "Use SemVer for AdGuard Home beta image tags",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["adguard/adguardhome"],
+      versioning: "semver-extended",
+    },
+    {
+      matchPackageNames: ["homebridge/homebridge"],
+      versioning: "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$",
     },
     {
       description: "Process Talos and Kubelet updates immediately",
