@@ -203,6 +203,12 @@ config: |
   tls_ca = "/etc/telltale-secrets/unifi/ca.pem"
   tls_server_name = "unifi.local"
 
+  [[anomaly_mute]]
+  name = "k8s-coredns-reverse-sweep"
+  devices = ["10.244.0.238", "10.244.1.217", "10.244.2.209"]
+  kinds = ["reverse_sweep"]
+  note = "Kubernetes CoreDNS via CiliumInternalIP SNAT (hourly LAN PTR discovery)"
+
   [[list]]
   name = "hagezi-pro"
   kind = "block"
