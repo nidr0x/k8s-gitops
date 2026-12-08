@@ -204,9 +204,9 @@ config: |
   tls_server_name = "unifi.local"
 
   [[list]]
-  name = "oisd-full"
+  name = "hagezi-pro"
   kind = "block"
-  url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_27.txt"
+  url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
 
   [[list]]
   name = "admiral"
