@@ -17,18 +17,16 @@
     },
     {
       customType: "regex",
-      description: "Process the pinned LocalThings source commit",
+      description: "Process the pinned LocalThings release",
       managerFilePatterns: [
         "/(^|/)kubernetes/main/apps/homeassistant/localthings/install\\.py$/",
       ],
       matchStrings: [
-        '# renovate: datasource=git-refs depName=mbillow/localthings\\nCOMMIT = \\"(?<currentDigest>[0-9a-f]{40})\\"',
+        '# renovate: datasource=github-releases depName=mbillow/localthings\\nVERSION = \\"(?<currentValue>[^\\"\\s]+)\\"',
       ],
-      currentValueTemplate: "main",
       depNameTemplate: "mbillow/localthings",
-      packageNameTemplate: "https://github.com/mbillow/localthings",
-      datasourceTemplate: "git-refs",
-      versioningTemplate: "git",
+      datasourceTemplate: "github-releases",
+      versioningTemplate: "semver",
     },
     {
       customType: "regex",

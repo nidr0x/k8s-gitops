@@ -10,9 +10,9 @@ import tarfile
 from pathlib import Path
 from urllib.request import urlopen
 
-# renovate: datasource=git-refs depName=mbillow/localthings
-COMMIT = "6795aea3cfa2e2b1415a1cfa2f373c1ad8c9b9e9"
-ARCHIVE_URL = f"https://github.com/mbillow/localthings/archive/{COMMIT}.tar.gz"
+# renovate: datasource=github-releases depName=mbillow/localthings
+VERSION = "v0.41.0"
+ARCHIVE_URL = f"https://github.com/mbillow/localthings/archive/refs/tags/{VERSION}.tar.gz"
 # renovate: datasource=pypi depName=smartthings-local
 DEPENDENCY = "smartthings-local==0.1.26"
 
@@ -55,7 +55,9 @@ with tarfile.open(fileobj=io.BytesIO(archive_data), mode="r:gz") as archive:
     archive.extractall(config_dir, filter="data")
 
 source_candidates = list(
-    config_dir.glob(f"localthings-{COMMIT}/custom_components/localthings")
+    config_dir.glob(
+        f"localthings-{VERSION.removeprefix('v')}/custom_components/localthings"
+    )
 )
 if len(source_candidates) != 1:
     raise RuntimeError(
@@ -91,4 +93,4 @@ subprocess.run(
     check=True,
 )
 
-print(f"Installed LocalThings {COMMIT} and {', '.join(PYTHON_DEPENDENCIES)}")
+print(f"Installed LocalThings {VERSION} and {', '.join(PYTHON_DEPENDENCIES)}")
