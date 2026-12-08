@@ -8,7 +8,7 @@ cluster:
     key: bootstrap
 
 resolvers:
-  replicas: 2
+  kind: DaemonSet
   resources:
     requests:
       cpu: 50m
@@ -16,32 +16,6 @@ resolvers:
     limits:
       cpu: "1"
       memory: 256Mi
-  affinity:
-    podAntiAffinity:
-      requiredDuringSchedulingIgnoredDuringExecution:
-        - labelSelector:
-            matchLabels:
-              app.kubernetes.io/name: telltale
-              app.kubernetes.io/instance: telltaledns
-              app.kubernetes.io/component: resolver
-          topologyKey: kubernetes.io/hostname
-      preferredDuringSchedulingIgnoredDuringExecution:
-        - weight: 100
-          podAffinityTerm:
-            labelSelector:
-              matchLabels:
-                app.kubernetes.io/name: telltale
-                app.kubernetes.io/instance: telltaledns
-                app.kubernetes.io/component: resolver
-            topologyKey: topology.kubernetes.io/zone
-        - weight: 80
-          podAffinityTerm:
-            labelSelector:
-              matchLabels:
-                app.kubernetes.io/name: telltale
-                app.kubernetes.io/instance: telltaledns
-                app.kubernetes.io/component: all
-            topologyKey: kubernetes.io/hostname
 
 image:
   repository: ghcr.io/paimonsoror/telltale
@@ -75,6 +49,7 @@ service:
   dns:
     type: ClusterIP
     port: 53
+    includeController: false
   api:
     type: ClusterIP
     port: 8053
