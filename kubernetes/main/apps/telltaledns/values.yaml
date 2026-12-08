@@ -209,19 +209,9 @@ config: |
   url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_27.txt"
 
   [[list]]
-  name = "adguard-dns"
-  kind = "block"
-  url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt"
-
-  [[list]]
   name = "admiral"
   kind = "block"
   url = "https://raw.githubusercontent.com/LanikSJ/ubo-filters/main/filters/getadmiral-domains.txt"
-
-  [[list]]
-  name = "easylist-cookie"
-  kind = "block"
-  url = "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt"
 
   [[list]]
   name = "anudeepnd-allow"
@@ -256,14 +246,10 @@ config: |
     "@@||*.iwork.apple.com^",
     "@@||*.lenta.ru^",
     "@@||*.smartsheet.com^",
-    "@@||ad.doubleclick.net^",
     "@@||ads-resources.waze.com^$important",
     "@@||adsassets.waze.com^$important",
     "@@||ae01.alicdn.com^",
-    "@@||analytics.google.com^$important",
     "@@||analytics.query.yahoo.com^$important",
-    "@@||api2.amplitude.com^$important",
-    "@@||app-measurement.com^$important",
     "@@||app-site-association.cdn-apple.com^",
     "@@||app-site-association.networking.apple^",
     "@@||app.link^",
@@ -273,7 +259,6 @@ config: |
     "@@||certs.apple.com^",
     "@@||clickserve.dartsearch.net^",
     "@@||clk.tradedoubler.com^",
-    "@@||control.kochava.com^$important",
     "@@||crl.apple.com^",
     "@@||crl3.digicert.com^",
     "@@||crl4.digicert.com^",
@@ -289,7 +274,6 @@ config: |
     "@@||itunes.com^",
     "@@||js-agent.newrelic.com^",
     "@@||local^$important",
-    "@@||marketingplatform.google.com^$important",
     "@@||mask-api.icloud.com^",
     "@@||mask-h2.icloud.com^",
     "@@||mask.apple-dns.net^",
@@ -308,7 +292,6 @@ config: |
     "@@||pirate-bay.net^",
     "@@||pos-device.apple.com^",
     "@@||quantcast.com^",
-    "@@||region1.app-measurement.com^$important",
     "@@||rollbar.com^",
     "@@||s.click.aliexpress.com^",
     "@@||s.youtube.com^",
@@ -317,7 +300,6 @@ config: |
     "@@||shareasale.com^$important",
     "@@||slack-edge.com^",
     "@@||slack.com^",
-    "@@||ssl.google-analytics.com^$important",
     "@@||svocento.com^",
     "@@||sync.richaudience.com^",
     "@@||tags.tiqcdn.com^$important",
@@ -331,8 +313,5 @@ config: |
     "@@||valid.apple.com^",
     "@@||www.anrdoezrs.net^$important",
     "@@||www.emjcd.com^$important",
-    "@@||www.google-analytics.com^$important",
-    "@@||www.googleadservices.com^",
     "||awmdm.com^$important",
-    "||raw.githubusercontent.com^$dnstype=~A",
   ]
