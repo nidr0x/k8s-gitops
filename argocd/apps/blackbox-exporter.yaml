@@ -19,7 +19,7 @@ spec:
       targetRevision: master
       path: kubernetes/main/apps/monitoring/blackbox-exporter/
     - repoURL: https://prometheus-community.github.io/helm-charts
-      targetRevision: 12.1.0
+      targetRevision: 12.1.1
       chart: prometheus-blackbox-exporter
       helm:
         releaseName: blackbox-exporter
