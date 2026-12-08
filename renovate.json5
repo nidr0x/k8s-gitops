@@ -27,7 +27,7 @@
     enabled: true,
   },
   ignorePaths: ["**/*.sops.*", "talos/clusterconfig/**", "talos/db/**"],
-  minimumReleaseAge: "3 days",
+  minimumReleaseAge: "0 days",
   packageRules: [
     {
       description: "Process Talos and Kubelet updates immediately",
