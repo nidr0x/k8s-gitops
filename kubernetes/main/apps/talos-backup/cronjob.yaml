@@ -19,7 +19,7 @@ kind: CronJob
 metadata:
   name: talos-backup
 spec:
-  schedule: "0 */6 * * *"
+  schedule: "0 */12 * * *"
   timeZone: UTC
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
