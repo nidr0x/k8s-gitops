@@ -15,7 +15,7 @@ spec:
     parameters:
       max_wal_size: "512MB"
       min_wal_size: "128MB"
-      archive_timeout: "10min"
+      archive_timeout: "60min"
       checkpoint_timeout: "15min"
       checkpoint_completion_target: "0.9"
       wal_keep_size: "256MB"
@@ -96,7 +96,7 @@ spec:
       compression: bzip2
       maxParallel: 4
       encryption: AES256
-  retentionPolicy: "7d"
+  retentionPolicy: "3d"
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
