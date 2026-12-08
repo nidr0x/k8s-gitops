@@ -11,6 +11,11 @@
       groupName: "telltale",
     },
     {
+      description: "LocalThings (integration and Python dependency)",
+      matchPackageNames: ["mbillow/localthings", "smartthings-local"],
+      groupName: "localthings",
+    },
+    {
       description: "Kubernetes Core & Talos (Critical - No Automerge)",
       matchPackageNames: [
         "kubernetes",
