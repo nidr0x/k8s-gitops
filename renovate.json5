@@ -23,19 +23,12 @@
   kubernetes: {
     managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml$/"],
   },
+  "pre-commit": {
+    enabled: true,
+  },
   ignorePaths: ["**/*.sops.*", "talos/clusterconfig/**", "talos/db/**"],
   minimumReleaseAge: "3 days",
   packageRules: [
-    {
-      description: "Use SemVer for AdGuard Home beta image tags",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["adguard/adguardhome"],
-      versioning: "semver-extended",
-    },
-    {
-      matchPackageNames: ["homebridge/homebridge"],
-      versioning: "regex:^(?<major>\\d{4})-(?<minor>\\d{2})-(?<patch>\\d{2})$",
-    },
     {
       description: "Process Talos and Kubelet updates immediately",
       matchPackageNames: ["/siderolabs/.*/"],
