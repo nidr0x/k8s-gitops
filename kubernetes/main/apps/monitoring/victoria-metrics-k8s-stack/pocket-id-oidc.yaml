@@ -1,0 +1,35 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: grafana-admins
+  namespace: kube-monitoring
+spec:
+  friendlyName: Grafana Admins
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: grafana-viewers
+  namespace: kube-monitoring
+spec:
+  friendlyName: Grafana Viewers
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: grafana
+  namespace: kube-monitoring
+spec:
+  name: Grafana
+  pkceEnabled: true
+  launchUrl: https://monitoring.nidr0x.win
+  callbackUrls:
+    - https://monitoring.nidr0x.win/login/generic_oauth
+  allowedUserGroups:
+    - name: grafana-admins
+    - name: grafana-viewers
+  secret:
+    name: grafana-oidc-credentials
+    keys:
+      clientID: GF_AUTH_GENERIC_OAUTH_CLIENT_ID
+      clientSecret: GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET

@@ -111,6 +111,7 @@ grafana:
       memory: 1Gi
   envFromSecrets:
     - name: victoriametricsstack-oauth2
+    - name: grafana-oidc-credentials
     - name: grafana-database-app
   ingress:
     enabled: false

@@ -1,0 +1,16 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: miniflux
+  namespace: miniflux
+spec:
+  name: Miniflux
+  pkceEnabled: true
+  launchUrl: https://rss.nidr0x.win/miniflux/
+  callbackUrls:
+    - https://rss.nidr0x.win/miniflux/oauth2/oidc/callback
+  secret:
+    name: miniflux-oidc-credentials
+    keys:
+      clientID: OAUTH2_CLIENT_ID
+      clientSecret: OAUTH2_CLIENT_SECRET

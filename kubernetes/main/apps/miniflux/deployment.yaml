@@ -56,6 +56,28 @@ spec:
               value: 0.0.0.0:8080
             - name: BASE_URL
               value: https://rss.nidr0x.win/miniflux/
+            - name: OAUTH2_PROVIDER
+              value: oidc
+            - name: OAUTH2_OIDC_PROVIDER_NAME
+              value: Pocket ID
+            - name: OAUTH2_OIDC_DISCOVERY_ENDPOINT
+              value: https://id.nidr0x.win
+            - name: OAUTH2_REDIRECT_URL
+              value: https://rss.nidr0x.win/miniflux/oauth2/oidc/callback
+            - name: OAUTH2_USER_CREATION
+              value: "1"
+            - name: OAUTH2_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: miniflux-oidc-credentials
+                  key: OAUTH2_CLIENT_ID
+                  optional: true
+            - name: OAUTH2_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: miniflux-oidc-credentials
+                  key: OAUTH2_CLIENT_SECRET
+                  optional: true
             - name: AUTH_PROXY_HEADER
               value: Cf-Access-Authenticated-User-Email
             - name: AUTH_PROXY_USER_CREATION
