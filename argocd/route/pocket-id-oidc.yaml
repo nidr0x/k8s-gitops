@@ -1,0 +1,28 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: argocd-admins
+  namespace: argocd
+spec:
+  friendlyName: Argo CD Admins
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  name: Argo CD
+  pkceEnabled: true
+  launchUrl: https://argocd.nidr0x.win
+  callbackUrls:
+    - https://argocd.nidr0x.win/auth/callback
+  allowedUserGroups:
+    - name: argocd-admins
+  secret:
+    name: pocketid-oidc
+    additionalLabels:
+      app.kubernetes.io/part-of: argocd
+    keys:
+      clientID: clientID
+      clientSecret: clientSecret

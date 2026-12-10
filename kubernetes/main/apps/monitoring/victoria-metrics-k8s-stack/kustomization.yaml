@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: kube-monitoring
 resources:
   - secret.yaml
+  - pocket-id-oidc.yaml
   - database.yaml
   - http-route.yaml
   - opensre-rbac.yaml
