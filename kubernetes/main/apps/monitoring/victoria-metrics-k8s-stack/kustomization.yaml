@@ -18,3 +18,4 @@ resources:
   - vmservicescrape-integrations.yaml
   - vmpodscrape-cnpg.yaml
   - vmprobe-monitoring.yaml
+  - vmrule-infra.yaml
