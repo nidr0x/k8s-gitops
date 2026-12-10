@@ -26,6 +26,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: kyverno
       server: https://kubernetes.default.svc
+    - namespace: pocket-id
+      server: https://kubernetes.default.svc
     - namespace: talos-backup
       server: https://kubernetes.default.svc
   sourceRepos:
@@ -49,6 +51,7 @@ spec:
     - https://raw.githubusercontent.com/deliveryhero/helm-charts/refs/heads/master
     - https://charts.deliveryhero.io/
     - https://argoproj.github.io/argo-helm
+    - ghcr.io/aclerici38/charts
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
