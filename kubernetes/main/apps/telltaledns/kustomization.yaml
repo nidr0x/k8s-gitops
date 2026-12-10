@@ -10,3 +10,4 @@ resources:
   - pdb.yaml
   - vmservicescrape.yaml
   - network-policies.yaml
+  - pocket-id-oidc.yaml
