@@ -151,7 +151,20 @@ config: |
   issuer = "https://id.nidr0x.win"
   client_id = "telltaledns"
   client_secret_file = "/etc/telltale-secrets/oidc/client_secret"
+  scopes = ["openid", "profile", "email", "groups"]
   groups_claim = "groups"
+
+  [[auth.oidc.provider.role]]
+  group = "telltale-admins"
+  role = "admin"
+
+  [[auth.oidc.provider.role]]
+  group = "telltale-operators"
+  role = "operator"
+
+  [[auth.oidc.provider.role]]
+  group = "telltale-viewers"
+  role = "viewer"
 
   [dnssec]
   mode = "validate"
