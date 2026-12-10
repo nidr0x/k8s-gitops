@@ -13,6 +13,7 @@ spec:
     static:
       targets:
         - https://monitoring.nidr0x.win/grafana/api/health
+        - https://id.nidr0x.win/healthz
         - https://dns.nidr0x.win/dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
