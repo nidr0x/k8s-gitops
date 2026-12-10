@@ -34,9 +34,9 @@ spec:
   name: TelltaleDNS
   clientID: telltaledns
   pkceEnabled: true
-  launchUrl: https://telltale.nidr0x.win
+  launchUrl: https://dns.nidr0x.win
   callbackUrls:
-    - https://telltale.nidr0x.win/api/v1/auth/oidc/pocketid/callback
+    - https://dns.nidr0x.win/api/v1/auth/oidc/pocketid/callback
   allowedUserGroups:
     - name: telltale-admins
     - name: telltale-operators
