@@ -143,7 +143,7 @@ config: |
   trusted_proxies = ["10.244.0.0/16"]
 
   [auth.oidc]
-  public_url = "https://telltale.nidr0x.win"
+  public_url = "https://dns.nidr0x.win"
 
   [[auth.oidc.provider]]
   id = "pocketid"
