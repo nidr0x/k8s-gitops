@@ -143,7 +143,6 @@ configs:
       issuer: https://id.nidr0x.win
       clientID: $pocketid-oidc:clientID
       clientSecret: $pocketid-oidc:clientSecret
-      allowedAudiences: ["$pocketid-oidc:clientID"]
       requestedScopes: ["openid", "profile", "email", "groups", "offline_access"]
       enablePKCEAuthentication: true
       refreshTokenThreshold: 30m
