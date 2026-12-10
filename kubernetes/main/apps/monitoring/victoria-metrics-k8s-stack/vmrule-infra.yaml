@@ -1,0 +1,60 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: infrastructure-health
+spec:
+  groups:
+    - name: cloudflared
+      rules:
+        - alert: CloudflaredTunnelDown
+          expr: |
+            absent(cloudflared_tunnel_ha_connections)
+            or
+            sum(cloudflared_tunnel_ha_connections) == 0
+          for: 5m
+          labels:
+            severity: critical
+            scope: infrastructure
+          annotations:
+            summary: Cloudflared tunnel has no active HA connections.
+            description: No active cloudflared HA tunnel connections have been reported for at least 5 minutes.
+        - alert: CloudflaredTunnelDegraded
+          expr: |
+            min by (pod) (cloudflared_tunnel_ha_connections) < 2
+          for: 10m
+          labels:
+            severity: warning
+            scope: infrastructure
+          annotations:
+            summary: Cloudflared pod has degraded HA connections.
+            description: Pod {{ $labels.pod }} has fewer than 2 active HA tunnel connections for at least 10 minutes.
+    - name: node-problem-detector
+      rules:
+        - alert: NodeKernelDeadlock
+          expr: |
+            kube_node_status_condition{
+              job="kube-state-metrics",
+              condition="KernelDeadlock",
+              status="true"
+            } == 1
+          for: 5m
+          labels:
+            severity: critical
+            scope: infrastructure
+          annotations:
+            summary: Node {{ $labels.node }} reports a kernel deadlock.
+            description: Node Problem Detector has reported KernelDeadlock=True on node {{ $labels.node }} for at least 5 minutes.
+        - alert: NodeReadonlyFilesystem
+          expr: |
+            kube_node_status_condition{
+              job="kube-state-metrics",
+              condition="ReadonlyFilesystem",
+              status="true"
+            } == 1
+          for: 5m
+          labels:
+            severity: critical
+            scope: infrastructure
+          annotations:
+            summary: Node {{ $labels.node }} has a read-only filesystem.
+            description: Node Problem Detector has reported ReadonlyFilesystem=True on node {{ $labels.node }} for at least 5 minutes.
