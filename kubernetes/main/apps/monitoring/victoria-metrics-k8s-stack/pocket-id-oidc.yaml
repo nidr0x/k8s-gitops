@@ -5,6 +5,9 @@ metadata:
   namespace: kube-monitoring
 spec:
   friendlyName: Grafana Admins
+  users:
+    usernames:
+      - nidr0x
 ---
 apiVersion: pocketid.internal/v1alpha1
 kind: PocketIDUserGroup
