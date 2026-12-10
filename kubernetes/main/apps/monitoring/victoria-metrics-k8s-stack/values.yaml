@@ -93,7 +93,7 @@ grafana:
     - victoriametrics-logs-datasource
   downloadDashboardsImage:
     repository: curlimages/curl
-    tag: 8.23.0
+    tag: 8.24.0
     pullPolicy: IfNotPresent
   sidecar:
     datasources:
