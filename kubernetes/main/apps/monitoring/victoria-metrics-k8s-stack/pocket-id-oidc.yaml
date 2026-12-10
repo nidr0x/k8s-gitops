@@ -25,9 +25,9 @@ metadata:
 spec:
   name: Grafana
   pkceEnabled: true
-  launchUrl: https://monitoring.nidr0x.win
+  launchUrl: https://monitoring.nidr0x.win/grafana
   callbackUrls:
-    - https://monitoring.nidr0x.win/login/generic_oauth
+    - https://monitoring.nidr0x.win/grafana/login/generic_oauth
   allowedUserGroups:
     - name: grafana-admins
     - name: grafana-viewers
