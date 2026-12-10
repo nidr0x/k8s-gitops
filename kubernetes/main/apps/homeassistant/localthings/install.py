@@ -16,7 +16,7 @@ ARCHIVE_URL = (
     f"https://github.com/mbillow/localthings/archive/refs/tags/{VERSION}.tar.gz"
 )
 # renovate: datasource=pypi depName=smartthings-local
-DEPENDENCY = "smartthings-local==0.1.26"
+DEPENDENCY = "smartthings-local==0.1.27"
 
 # Home Assistant 2026.8.3 provides these versions.  thinqconnect==1.0.13
 # still uses OpenSSL.crypto.X509Req, which was removed in pyOpenSSL 26.3.
