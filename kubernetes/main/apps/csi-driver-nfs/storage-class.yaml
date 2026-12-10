@@ -5,14 +5,11 @@ metadata:
 provisioner: nfs.csi.k8s.io
 parameters:
   server: 192.168.1.10
-  share: /volume/d73ade95-0807-4799-aa9b-ad45cbc0d598/.srv/.unifi-drive/homelab/.data
+  share: /homelab
 reclaimPolicy: Delete
 volumeBindingMode: Immediate
 mountOptions:
-  - nfsvers=3
-  - nolock
+  - nfsvers=4.1
   - tcp
   - hard
   - noatime
-  - rsize=1048576
-  - wsize=1048576
