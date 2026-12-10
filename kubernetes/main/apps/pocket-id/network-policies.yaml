@@ -43,6 +43,10 @@ spec:
           podSelector:
             matchLabels:
               app: network-optimizer
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: pocket-id-operator
+              control-plane: controller-manager
       ports:
         - protocol: TCP
           port: 1411

@@ -36,6 +36,9 @@ secretMounts:
   - name: unifi
     secretName: telltaledns-unifi
     optional: true
+  - name: oidc
+    secretName: telltaledns-oidc-credentials
+    optional: true
 
 resources:
   requests:
@@ -136,6 +139,17 @@ config: |
 
   [api]
   trusted_proxies = ["10.244.0.0/16"]
+
+  [auth.oidc]
+  public_url = "https://telltale.nidr0x.win"
+
+  [[auth.oidc.provider]]
+  id = "pocketid"
+  name = "Pocket ID"
+  issuer = "https://id.nidr0x.win"
+  client_id = "telltaledns"
+  client_secret_file = "/etc/telltale-secrets/oidc/client_secret"
+  groups_claim = "groups"
 
   [dnssec]
   mode = "validate"

@@ -1,0 +1,16 @@
+operator:
+  replicas: 1
+
+metrics:
+  enabled: false
+  prometheusRule:
+    enabled: false
+
+pocket-id-instance:
+  instance:
+    enabled: false
+
+# Disable deprecated root instance block so the chart does not create a
+# conflicting PocketIDInstance (managed via kubernetes/main/apps/pocket-id/).
+instance:
+  enabled: false
