@@ -1,0 +1,10 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDInstance
+metadata:
+  name: pocket-id
+spec:
+  external:
+    url: http://pocket-id.pocket-id.svc.cluster.local:1411
+    apiKeySecretRef:
+      name: pocket-id
+      key: STATIC_API_KEY

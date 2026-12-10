@@ -1,0 +1,40 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: telltale-admins
+  namespace: telltaledns
+spec:
+  friendlyName: TelltaleDNS Admins
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: telltale-operators
+  namespace: telltaledns
+spec:
+  friendlyName: TelltaleDNS Operators
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: telltale-viewers
+  namespace: telltaledns
+spec:
+  friendlyName: TelltaleDNS Viewers
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: telltaledns
+  namespace: telltaledns
+spec:
+  name: TelltaleDNS
+  clientID: telltaledns
+  pkceEnabled: true
+  launchUrl: https://telltale.nidr0x.win
+  callbackUrls:
+    - https://telltale.nidr0x.win/api/v1/auth/oidc/pocketid/callback
+  allowedUserGroups:
+    - name: telltale-admins
+    - name: telltale-operators
+    - name: telltale-viewers
