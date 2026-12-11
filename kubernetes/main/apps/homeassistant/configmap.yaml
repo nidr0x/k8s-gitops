@@ -12,6 +12,7 @@ data:
       country: ES
       currency: EUR
       external_url: "https://ha.nidr0x.win"
+      internal_url: "https://ha.nidr0x.win"
       packages: !include_dir_named packages
       time_zone: Europe/Madrid
       unit_system: metric
@@ -35,12 +36,19 @@ data:
           - script
           - scene
           - persistent_notification
+          - button
+          - event
+          - update
+          - camera
         entity_globs:
           # UniFi network hardware CPU/memory telemetry (hundreds of thousands of rows/week; monitored outside HA).
           - sensor.*_cpu_utilization
           - sensor.*_cpu_utilization_*
           - sensor.*_memory_utilization
           - sensor.*_memory_utilization_*
+          - sensor.*_rssi
+          - sensor.*_uptime
+          - sensor.*_signal_strength
         entities:
           # High-frequency Solis Modbus diagnostic and raw electrical registers not used in dashboards or Energy.
           - sensor.solis_s6_eh1p_last_modbus_success
