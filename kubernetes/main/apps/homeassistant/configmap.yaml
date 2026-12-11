@@ -12,6 +12,7 @@ data:
       country: ES
       currency: EUR
       external_url: "https://ha.nidr0x.win"
+      internal_url: "https://ha.nidr0x.win"
       packages: !include_dir_named packages
       time_zone: Europe/Madrid
       unit_system: metric
@@ -35,6 +36,14 @@ data:
           - script
           - scene
           - persistent_notification
+          - button
+          - event
+          - update
+          - camera
+        entity_globs:
+          - sensor.*_rssi
+          - sensor.*_uptime
+          - sensor.*_signal_strength
 
     frontend:
       themes: !include_dir_merge_named themes
