@@ -29,7 +29,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: pocket-id
-          image: ghcr.io/pocket-id/pocket-id:v2.19.3-distroless
+          image: ghcr.io/pocket-id/pocket-id:v3.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -96,6 +96,10 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /app/data
+            - name: cache
+              mountPath: /app/cache
       volumes:
         - name: data
+          emptyDir: {}
+        - name: cache
           emptyDir: {}
