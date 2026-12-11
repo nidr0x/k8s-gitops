@@ -23,6 +23,27 @@ data:
             state: "{{ now().isoformat() }}"
 
       - binary_sensor:
+          - name: "Baterías bajas"
+            unique_id: everest_baterias_bajas
+            device_class: battery
+            state: >-
+              {% set ns = namespace(low=false) %}
+              {% for s in states.sensor | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', 'battery') %}
+                {% if s.state | is_number and (s.state | float) < 15 %}
+                  {% set ns.low = true %}
+                {% endif %}
+              {% endfor %}
+              {{ ns.low }}
+            attributes:
+              low_battery_entities: >-
+                {% set ns = namespace(items=[]) %}
+                {% for s in states.sensor | selectattr('attributes.device_class', 'defined') | selectattr('attributes.device_class', 'eq', 'battery') %}
+                  {% if s.state | is_number and (s.state | float) < 15 %}
+                    {% set ns.items = ns.items + [s.entity_id ~ ' (' ~ s.state ~ '%)'] %}
+                  {% endif %}
+                {% endfor %}
+                {{ ns.items | join(', ') if ns.items else 'ninguna' }}
+
           - name: "Cámaras no disponibles"
             unique_id: everest_camaras_no_disponibles
             device_class: problem
@@ -68,6 +89,7 @@ data:
                 'sensor.energia_coche_tesla_acumulada',
                 'sensor.potencia_circuito_shelly',
                 'sensor.potencia_coche_tesla',
+                'sensor.solis_s6_eh1p_active_power',
                 'group.baterias_criticas'
               ] + (states.camera | map(attribute='entity_id') | select('in', integration_entities('unifiprotect')) | list) %}
               {% set ns = namespace(unavailable=false) %}
@@ -86,6 +108,7 @@ data:
                   'sensor.energia_coche_tesla_acumulada',
                   'sensor.potencia_circuito_shelly',
                   'sensor.potencia_coche_tesla',
+                  'sensor.solis_s6_eh1p_active_power',
                   'group.baterias_criticas'
                 ] + (states.camera | map(attribute='entity_id') | select('in', integration_entities('unifiprotect')) | list) %}
                 {% set ns = namespace(entities=[]) %}
@@ -103,6 +126,7 @@ data:
                   'sensor.energia_coche_tesla_acumulada',
                   'sensor.potencia_circuito_shelly',
                   'sensor.potencia_coche_tesla',
+                  'sensor.solis_s6_eh1p_active_power',
                   'group.baterias_criticas'
                 ] + (states.camera | map(attribute='entity_id') | select('in', integration_entities('unifiprotect')) | list) %}
                 {% set ns = namespace(count=0) %}
