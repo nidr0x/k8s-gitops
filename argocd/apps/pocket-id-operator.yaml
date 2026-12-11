@@ -16,7 +16,7 @@ spec:
       targetRevision: master
       ref: nidr0x-k8s-gitops
     - repoURL: ghcr.io/aclerici38/charts
-      targetRevision: 0.16.3
+      targetRevision: 1.0.0
       chart: pocket-id-operator
       helm:
         releaseName: pocket-id-operator
