@@ -17,7 +17,7 @@ spec:
       targetRevision: master
       path: kubernetes/main/apps/monitoring/victorialogs/
     - repoURL: https://victoriametrics.github.io/helm-charts
-      targetRevision: 0.13.14
+      targetRevision: 0.13.15
       chart: victoria-logs-single
       helm:
         parameters:
