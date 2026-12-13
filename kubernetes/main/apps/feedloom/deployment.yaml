@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: feedloom
-          image: ghcr.io/nidr0x/feedloom:0.1.0
+          image: ghcr.io/nidr0x/feedloom:0.1.1
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
