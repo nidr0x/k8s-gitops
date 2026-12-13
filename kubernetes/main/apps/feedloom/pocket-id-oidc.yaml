@@ -1,0 +1,30 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: feedloom-users
+  namespace: feedloom
+spec:
+  friendlyName: Feedloom Users
+  users:
+    usernames:
+      - nidr0x
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: feedloom
+  namespace: feedloom
+spec:
+  name: Feedloom
+  clientID: feedloom
+  pkceEnabled: true
+  launchUrl: https://rss.nidr0x.win
+  callbackUrls:
+    - https://rss.nidr0x.win/auth/callback
+  allowedUserGroups:
+    - name: feedloom-users
+  secret:
+    name: feedloom-oidc-credentials
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET

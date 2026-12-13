@@ -2,7 +2,7 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
   name: rss
-  namespace: miniflux
+  namespace: feedloom
   annotations:
     external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
 spec:
@@ -19,14 +19,7 @@ spec:
     - matches:
         - path:
             type: PathPrefix
-            value: /miniflux
-      backendRefs:
-        - name: miniflux
-          port: 8080
-    - matches:
-        - path:
-            type: PathPrefix
             value: /
       backendRefs:
-        - name: nextflux
-          port: 3000
+        - name: feedloom
+          port: 8080

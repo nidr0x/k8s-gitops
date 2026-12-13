@@ -1,8 +1,8 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: miniflux-database
-  namespace: miniflux
+  name: feedloom-database
+  namespace: feedloom
 spec:
   env:
     - name: TZ
@@ -21,20 +21,9 @@ spec:
       wal_keep_size: "256MB"
 
   bootstrap:
-    recovery:
-      database: miniflux
-      owner: miniflux
-      source: miniflux-database-origin
-
-  externalClusters:
-    - name: miniflux-database-origin
-      plugin:
-        enabled: true
-        isWALArchiver: false
-        name: barman-cloud.cloudnative-pg.io
-        parameters:
-          barmanObjectName: miniflux-database-k2
-          serverName: miniflux-database-k2
+    initdb:
+      database: feedloom
+      owner: feedloom
 
   logLevel: info
 
@@ -42,8 +31,8 @@ spec:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
-        barmanObjectName: miniflux-database-k2
-        serverName: miniflux-database-k2
+        barmanObjectName: feedloom-database-k2
+        serverName: feedloom-database-k2
 
   primaryUpdateStrategy: unsupervised
 
@@ -78,18 +67,18 @@ spec:
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
-  name: miniflux-database-k2
-  namespace: miniflux
+  name: feedloom-database-k2
+  namespace: feedloom
 spec:
   configuration:
     destinationPath: s3://nidr0x-homelab-backups/cloudnative-pg
     endpointURL: https://de6356c843cfe00a0c3ff3b669892ca9.r2.cloudflarestorage.com
     s3Credentials:
       accessKeyId:
-        name: miniflux
+        name: feedloom
         key: ACCESS_KEY_ID
       secretAccessKey:
-        name: miniflux
+        name: feedloom
         key: SECRET_ACCESS_KEY
     data:
       compression: bzip2
@@ -103,13 +92,13 @@ spec:
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: miniflux-backup
-  namespace: miniflux
+  name: feedloom-backup
+  namespace: feedloom
 spec:
   schedule: "0 10 0 * * *"
   backupOwnerReference: self
   cluster:
-    name: miniflux-database
+    name: feedloom-database
   method: plugin
   pluginConfiguration:
     name: barman-cloud.cloudnative-pg.io

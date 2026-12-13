@@ -10,11 +10,11 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-from-cilium-gateway-miniflux
+  name: allow-from-cilium-gateway-feedloom
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: miniflux
+      app.kubernetes.io/name: feedloom
   policyTypes:
     - Ingress
   ingress:
@@ -25,33 +25,18 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-from-cilium-gateway-nextflux
-spec:
-  podSelector:
-    matchLabels:
-      app: nextflux
-  policyTypes:
-    - Ingress
-  ingress:
-    - ports:
-        - protocol: TCP
-          port: 3000
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
   name: allow-app-to-database
 spec:
   podSelector:
     matchLabels:
-      cnpg.io/cluster: miniflux-database
+      cnpg.io/cluster: feedloom-database
   policyTypes:
     - Ingress
   ingress:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/name: miniflux
+              app.kubernetes.io/name: feedloom
       ports:
         - protocol: TCP
           port: 5432

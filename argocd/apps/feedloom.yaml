@@ -1,16 +1,17 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: miniflux
+  name: feedloom
   annotations:
     argocd.argoproj.io/sync-wave: "6"
+    argocd.argoproj.io/ignore-healthcheck: "true"
 spec:
   destination:
-    namespace: miniflux
+    namespace: feedloom
     server: https://kubernetes.default.svc
   project: workloads
   source:
-    path: kubernetes/main/apps/miniflux/
+    path: kubernetes/main/apps/feedloom/
     repoURL: https://github.com/nidr0x/k8s-gitops
     targetRevision: master
   syncPolicy:

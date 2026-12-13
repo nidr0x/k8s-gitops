@@ -11,7 +11,7 @@ A _lineage_ is the `serverName` under which a cluster writes its base backups an
 | Argo CD application          | Namespace         | Cluster                  | ObjectStore                 | Current lineage             |
 | ---------------------------- | ----------------- | ------------------------ | --------------------------- | --------------------------- |
 | `homeassistant`              | `homeassistant`   | `homeassistant-database` | `homeassistant-database-k2` | `homeassistant-database-k2` |
-| `miniflux`                   | `miniflux`        | `miniflux-database`      | `miniflux-database-k2`      | `miniflux-database-k2`      |
+| `feedloom`                   | `feedloom`        | `feedloom-database`      | `feedloom-database-k2`      | `feedloom-database-k2`      |
 | `n8n`                        | `n8n`             | `n8n-database`           | `n8n-database-k2`           | `n8n-database-k2`           |
 | `teslamate`                  | `teslamate`       | `teslamate-database`     | `teslamate-database-k2`     | `teslamate-database-k2`     |
 | `victoria-metrics-k8s-stack` | `kube-monitoring` | `grafana-database`       | `grafana-database-k2`       | `grafana-database-k2`       |
@@ -26,7 +26,7 @@ CloudNativePG reads `bootstrap` when it creates a cluster. In Git, each cluster 
 - **Recovery source** (`spec.externalClusters`): the current lineage.
 - **Archive target** (`spec.plugins`): the same lineage, because that is where the running cluster writes.
 
-A cluster recreated from this state must not start: its archive target already holds data, and CloudNativePG stops with `Expected empty archive`. Before recreating it, change **only the archive target** to a new, never used `serverName`, such as `miniflux-database-r20261126`.
+A cluster recreated from this state must not start: its archive target already holds data, and CloudNativePG stops with `Expected empty archive`. Before recreating it, change **only the archive target** to a new, never used `serverName`, such as `feedloom-database-r20261126`.
 
 - Do not change the recovery source to an older lineage to get past an error. It restores old data.
 - Do not set `cnpg.io/skipEmptyWalArchiveCheck`. It can overwrite the backups you are restoring from.
@@ -45,7 +45,7 @@ This restores a copy into a temporary namespace. The copy has no `spec.plugins`,
 Set the values from the table. `DB` and `OWNER` come from `bootstrap.recovery` in the cluster's `database.yaml`:
 
 ```bash
-export NS=miniflux CLUSTER=miniflux-database STORE=miniflux-database-k2 LINEAGE=miniflux-database-k2 DB=miniflux OWNER=miniflux
+export NS=feedloom CLUSTER=feedloom-database STORE=feedloom-database-k2 LINEAGE=feedloom-database-k2 DB=feedloom OWNER=feedloom
 ```
 
 Copy the ObjectStore and its credentials without printing them:
