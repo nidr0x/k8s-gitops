@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: feedloom
+  labels:
+    app.kubernetes.io/name: feedloom
+    alerts.nidr0x.win/enabled: "true"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+    rollingUpdate: null
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: feedloom
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: feedloom
+        alerts.nidr0x.win/enabled: "true"
+    spec:
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "2"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: feedloom
+          image: ghcr.io/nidr0x/feedloom:0.1.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: TZ
+              value: UTC
+            - name: LISTEN_ADDR
+              value: 0.0.0.0
+            - name: PORT
+              value: "8080"
+            - name: APP_PUBLIC_URL
+              value: https://rss.nidr0x.win
+            - name: SESSION_COOKIE_SECURE
+              value: "true"
+            - name: FEED_POLL_MINUTES
+              value: "20"
+            - name: OIDC_ENABLED
+              value: "true"
+            - name: OIDC_ISSUER_URL
+              value: https://id.nidr0x.win
+            - name: OIDC_REDIRECT_URI
+              value: https://rss.nidr0x.win/auth/callback
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: feedloom-oidc-credentials
+                  key: OIDC_CLIENT_ID
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: feedloom-oidc-credentials
+                  key: OIDC_CLIENT_SECRET
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: feedloom-database-app
+                  key: uri
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      restartPolicy: Always

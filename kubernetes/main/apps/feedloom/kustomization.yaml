@@ -1,13 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: miniflux
+namespace: feedloom
 resources:
   - deployment.yaml
-  - web-deployment.yaml
-  - pdb.yaml
   - http-route.yaml
   - network-policies.yaml
+  - pocket-id-oidc.yaml
   - service.yaml
   - secret.yaml
-  - pocket-id-oidc.yaml
   - database.yaml
