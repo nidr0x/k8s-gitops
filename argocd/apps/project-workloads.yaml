@@ -12,7 +12,7 @@ spec:
   destinations:
     - namespace: homeassistant
       server: https://kubernetes.default.svc
-    - namespace: miniflux
+    - namespace: feedloom
       server: https://kubernetes.default.svc
     - namespace: n8n
       server: https://kubernetes.default.svc
