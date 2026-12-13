@@ -132,11 +132,11 @@ grafana:
     runAsGroup: 2002
     runAsNonRoot: true
     runAsUser: 1001
-  replicas: 2
+  replicas: 1
   deploymentStrategy:
     type: RollingUpdate
   podDisruptionBudget:
-    enabled: true
+    enabled: false
     minAvailable: 1
   topologySpreadConstraints:
     - maxSkew: 1
