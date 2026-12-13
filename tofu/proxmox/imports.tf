@@ -4,6 +4,11 @@ import {
 }
 
 import {
+  to = proxmox_network_linux_bridge.k2_vmbr0
+  id = "k2:vmbr0"
+}
+
+import {
   to = proxmox_storage_directory.local
   id = "local"
 }
@@ -14,8 +19,18 @@ import {
 }
 
 import {
+  to = proxmox_storage_zfspool.local_zfs
+  id = "local-zfs"
+}
+
+import {
   to = proxmox_node_config.everest
   id = "everest"
+}
+
+import {
+  to = proxmox_node_config.k2
+  id = "k2"
 }
 
 import {
