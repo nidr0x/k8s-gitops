@@ -16,6 +16,7 @@ resource "proxmox_virtual_environment_vm" "controlplane_01" {
     cores   = 2
     sockets = 1
     type    = "host"
+    units   = 2048
   }
 
   memory {
@@ -65,11 +66,11 @@ resource "proxmox_virtual_environment_vm" "worker_01" {
   cpu {
     cores   = 4
     sockets = 1
-    type    = "x86-64-v2-AES"
+    type    = "host"
   }
 
   memory {
-    dedicated = 15000
+    dedicated = 16384
   }
 
   network_device {
@@ -115,7 +116,8 @@ resource "proxmox_virtual_environment_vm" "controlplane_02" {
   cpu {
     cores   = 2
     sockets = 1
-    type    = "x86-64-v2-AES"
+    type    = "host"
+    units   = 2048
   }
 
   memory {
@@ -165,7 +167,7 @@ resource "proxmox_virtual_environment_vm" "worker_03" {
   cpu {
     cores   = 4
     sockets = 1
-    type    = "x86-64-v2-AES"
+    type    = "host"
   }
 
   memory {
@@ -215,7 +217,7 @@ resource "proxmox_virtual_environment_vm" "worker_02" {
   cpu {
     cores   = 4
     sockets = 1
-    type    = "x86-64-v2-AES"
+    type    = "host"
   }
 
   memory {
@@ -265,7 +267,8 @@ resource "proxmox_virtual_environment_vm" "controlplane_03" {
   cpu {
     cores   = 2
     sockets = 1
-    type    = "x86-64-v2-AES"
+    type    = "host"
+    units   = 2048
   }
 
   memory {
@@ -313,7 +316,7 @@ resource "proxmox_virtual_environment_vm" "opensre" {
   cpu {
     cores   = 1
     sockets = 1
-    type    = "x86-64-v2-AES"
+    type    = "host"
   }
 
   memory {
