@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+vars:
+  MODULE: '{{.MODULE | default "cloudflare"}}'
+  TOFU_DIR: "{{.ROOT_DIR}}/tofu/{{.MODULE}}"
+
+tasks:
+  init:
+    desc: Initialize OpenTofu with Doppler secrets [MODULE=cloudflare]
+    cmd: doppler run --scope "{{.TOFU_DIR}}" -- tofu -chdir="{{.TOFU_DIR}}" init {{.CLI_ARGS}}
+    preconditions:
+      - test -d "{{.TOFU_DIR}}"
+      - command -v doppler >/dev/null
+      - command -v tofu >/dev/null
+
+  plan:
+    desc: Run OpenTofu plan with Doppler secrets [MODULE=cloudflare]
+    cmd: doppler run --scope "{{.TOFU_DIR}}" -- tofu -chdir="{{.TOFU_DIR}}" plan {{.CLI_ARGS}}
+    preconditions:
+      - test -d "{{.TOFU_DIR}}"
+      - command -v doppler >/dev/null
+      - command -v tofu >/dev/null
+
+  apply:
+    desc: Apply OpenTofu changes with Doppler secrets [MODULE=cloudflare]
+    prompt: Apply OpenTofu changes for module '{{.MODULE}}'?
+    cmd: doppler run --scope "{{.TOFU_DIR}}" -- tofu -chdir="{{.TOFU_DIR}}" apply {{.CLI_ARGS}}
+    preconditions:
+      - test -d "{{.TOFU_DIR}}"
+      - command -v doppler >/dev/null
+      - command -v tofu >/dev/null
+
+  fmt:
+    desc: Format OpenTofu files [MODULE=cloudflare]
+    cmd: tofu -chdir="{{.TOFU_DIR}}" fmt -recursive
+
+  validate:
+    desc: Validate OpenTofu configuration [MODULE=cloudflare]
+    cmds:
+      - tofu -chdir="{{.TOFU_DIR}}" fmt -check -recursive -diff
+      - tofu -chdir="{{.TOFU_DIR}}" validate

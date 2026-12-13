@@ -20,6 +20,9 @@ includes:
   kubernetes:
     taskfile: .taskfiles/kubernetes
     dir: .taskfiles/kubernetes
+  tofu:
+    taskfile: .taskfiles/tofu
+    dir: .taskfiles/tofu
 
 tasks:
   default:
