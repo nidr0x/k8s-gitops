@@ -10,6 +10,10 @@ terraform {
     skip_s3_checksum            = true
     use_path_style              = true
 
+    endpoints = {
+      s3 = "https://de6356c843cfe00a0c3ff3b669892ca9.r2.cloudflarestorage.com"
+    }
+
     encrypt = true
   }
 }
