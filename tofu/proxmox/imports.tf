@@ -67,3 +67,8 @@ import {
   to = proxmox_virtual_environment_vm.opensre
   id = "everest/107"
 }
+
+import {
+  to = proxmox_virtual_environment_container.local_ai
+  id = "k2/108"
+}
