@@ -114,17 +114,20 @@ spec:
           command:
             - python
             - -c
-            - >-
-              import os, time, psycopg2;
-              dsn = os.environ["HOMEASSISTANT_RECORDER_DB_URL"];
+            - |
+              import os
+              import time
+              import psycopg2
+
+              dsn = os.environ["HOMEASSISTANT_RECORDER_DB_URL"]
               while True:
                 try:
-                  conn = psycopg2.connect(dsn, connect_timeout=5);
-                  conn.close();
-                  break;
+                  conn = psycopg2.connect(dsn, connect_timeout=5)
+                  conn.close()
+                  break
                 except Exception as exc:
-                  print(f"Waiting for database: {exc}", flush=True);
-                  time.sleep(5);
+                  print(f"Waiting for database: {exc}", flush=True)
+                  time.sleep(5)
           securityContext:
             privileged: false
             allowPrivilegeEscalation: false
