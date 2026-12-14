@@ -150,56 +150,6 @@ resource "proxmox_virtual_environment_vm" "controlplane_02" {
   }
 }
 
-resource "proxmox_virtual_environment_vm" "worker_03" {
-  name      = "worker-03"
-  node_name = "k2"
-  vm_id     = 104
-  bios      = "ovmf"
-  machine   = "q35"
-  on_boot   = true
-  started   = true
-  tags      = ["worker"]
-
-  agent {
-    enabled = true
-  }
-
-  cpu {
-    cores   = 4
-    sockets = 1
-    type    = "host"
-  }
-
-  memory {
-    dedicated = 16000
-  }
-
-  network_device {
-    bridge      = "vmbr0"
-    firewall    = true
-    mac_address = "BC:24:11:B0:90:FC"
-    model       = "virtio"
-  }
-
-  operating_system {
-    type = "l26"
-  }
-
-  lifecycle {
-    prevent_destroy = true
-    ignore_changes = [
-      agent,
-      boot_order,
-      cdrom,
-      disk,
-      efi_disk,
-      keyboard_layout,
-      smbios,
-      startup,
-    ]
-  }
-}
-
 resource "proxmox_virtual_environment_vm" "worker_02" {
   name      = "worker-02"
   node_name = "k2"
@@ -215,7 +165,7 @@ resource "proxmox_virtual_environment_vm" "worker_02" {
   }
 
   cpu {
-    cores   = 4
+    cores   = 6
     sockets = 1
     type    = "host"
   }

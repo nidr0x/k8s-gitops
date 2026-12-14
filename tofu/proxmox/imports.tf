@@ -54,11 +54,6 @@ import {
 }
 
 import {
-  to = proxmox_virtual_environment_vm.worker_03
-  id = "k2/104"
-}
-
-import {
   to = proxmox_virtual_environment_vm.worker_02
   id = "k2/105"
 }

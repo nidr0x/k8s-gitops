@@ -41,8 +41,8 @@ spec:
                   - key: kubernetes.io/hostname
                     operator: In
                     values:
+                      - worker-01
                       - worker-02
-                      - worker-03
         podAntiAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
             - labelSelector:
