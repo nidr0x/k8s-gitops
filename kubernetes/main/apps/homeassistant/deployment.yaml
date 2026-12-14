@@ -108,6 +108,32 @@ spec:
             - name: homeassistant-health-package
               mountPath: /config/packages/health.yaml
               subPath: health.yaml
+        - name: wait-for-database
+          image: homeassistant/home-assistant:2026.12
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -c
+            - >-
+              import os, time, psycopg2;
+              dsn = os.environ["HOMEASSISTANT_RECORDER_DB_URL"];
+              while True:
+                try:
+                  conn = psycopg2.connect(dsn, connect_timeout=5);
+                  conn.close();
+                  break;
+                except Exception as exc:
+                  print(f"Waiting for database: {exc}", flush=True);
+                  time.sleep(5);
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+          env:
+            - name: HOMEASSISTANT_RECORDER_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-database-app
+                  key: uri
       containers:
         - name: homeassistant
           image: homeassistant/home-assistant:2026.12
