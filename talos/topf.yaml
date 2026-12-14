@@ -30,7 +30,3 @@ nodes:
     ip: 192.168.1.103
     role: worker
     schematicId: 78ef424b8e33c1c0e66b95a0ed1de2308fa7db781311f79ed4a97688f83bd570
-  - host: worker-03
-    ip: 192.168.1.102
-    role: worker
-    schematicId: 78ef424b8e33c1c0e66b95a0ed1de2308fa7db781311f79ed4a97688f83bd570
