@@ -5,82 +5,51 @@
 
 # 🏡 nidr0x Homelab
 
-Welcome to the nidr0x Homelab repository! Here you'll find [Kubernetes](https://kubernetes.io/) manifests and [Argo CD](https://argoproj.github.io/cd/) definitions for a homelab environment, all running on top of [Talos](https://talos.dev) and [Proxmox](https://www.proxmox.com/en/). This setup includes a wide range of applications, each organized into its own folder, with versioning expertly managed by [Renovate](https://www.mend.io/renovate/).
+GitOps repository for my personal Kubernetes homelab running on [Talos](https://talos.dev) and [Proxmox](https://www.proxmox.com/en/), managed with [Argo CD](https://argoproj.github.io/cd/) and automated dependency updates via [Renovate](https://www.mend.io/renovate/).
+
+[Purpose](#-purpose) • [Applications](#%EF%B8%8F-applications) • [Architecture](#%EF%B8%8F-architecture) • [Public Services](#-public-services) • [Dependencies](#-external-cloud-dependencies) • [Roadmap](#%EF%B8%8F-roadmap)
 
 </div>
 
-# 🧪 Purpose
+---
+
+## 🧪 Purpose
 
 The primary goal of this repository, beyond self-hosting services on my own infrastructure, is to continuously improve my skills, experiment with new technologies and methodologies, and apply this knowledge to real-world scenarios in my professional work.
 
-## ⚙️ Application list
+## ⚙️ Applications
 
 This inventory follows the application definitions in [`argocd/apps/`](argocd/apps/). Argo CD itself is bootstrapped from [`argocd/`](argocd/).
 
-- [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome)
-- [Argo CD](https://github.com/argoproj/argo-cd)
-- [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter)
-- [cert-manager](https://github.com/cert-manager/cert-manager)
-- [Cilium](https://cilium.io/)
-- [cloudflared](https://github.com/cloudflare/cloudflared)
-- [CloudNativePG](https://github.com/cloudnative-pg/cloudnative-pg) (with [Barman Cloud plugin](https://github.com/cloudnative-pg/plugin-barman-cloud))
-- [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs)
-- [External DNS](https://github.com/kubernetes-sigs/external-dns)
-- [External Secrets](https://github.com/external-secrets/external-secrets)
-- [Gateway API](https://gateway-api.sigs.k8s.io/)
-- [Miniflux](https://miniflux.app/)
-- [Nextflux](https://github.com/electh/nextflux)
-- [Home Assistant](https://github.com/home-assistant/docker)
-- [Homebridge](https://homebridge.io/)
-- [Kubelet Serving Cert Approver](https://github.com/alex1989hu/kubelet-serving-cert-approver)
-- [Kyverno](https://kyverno.io/)
-- [Metrics Server](https://github.com/kubernetes-sigs/metrics-server)
-- [n8n](https://n8n.io/)
-- [Node Local DNS](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)
-- [Node Problem Detector](https://github.com/kubernetes/node-problem-detector)
-- [Pocket ID](https://github.com/pocket-id/pocket-id)
-- [Proxmox CSI Plugin](https://github.com/sergelogvinov/proxmox-csi-plugin)
-- [Secret Reloader](https://github.com/stakater/Reloader)
-- [Spegel](https://github.com/spegel-org/spegel)
-- [Talos Backup](https://github.com/siderolabs/talos-backup)
-- [TelltaleDNS](https://github.com/paimonsoror/telltaledns)
-- [TeslaMate](https://github.com/teslamate-org/teslamate)
-- [Transmission](https://github.com/transmission/transmission)
-- [Victoria Metrics K8s Stack](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack)
-- [VictoriaLogs](https://github.com/VictoriaMetrics/VictoriaMetrics/tree/master/app/victorialogs)
-- [Wallos](https://github.com/ellite/Wallos)
+| Category | Applications |
+| --- | --- |
+| **Networking & Ingress** | [Cilium](https://cilium.io/), [Gateway API](https://gateway-api.sigs.k8s.io/), [cloudflared](https://github.com/cloudflare/cloudflared), [External DNS](https://github.com/kubernetes-sigs/external-dns), [cert-manager](https://github.com/cert-manager/cert-manager) |
+| **DNS & Filtering** | [TelltaleDNS](https://github.com/paimonsoror/telltaledns), [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome), [Ferrous DNS](https://github.com/ferrous-dns/ferrous-dns), [Node Local DNS](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/) |
+| **Storage & Databases** | [CloudNativePG](https://github.com/cloudnative-pg/cloudnative-pg) ([Barman Cloud](https://github.com/cloudnative-pg/plugin-barman-cloud)), [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs), [Proxmox CSI Plugin](https://github.com/sergelogvinov/proxmox-csi-plugin) |
+| **Security & Secrets** | [Pocket ID](https://github.com/pocket-id/pocket-id), [External Secrets](https://github.com/external-secrets/external-secrets), [Kyverno](https://kyverno.io/), [Secret Reloader](https://github.com/stakater/Reloader), [Kubelet Serving Cert Approver](https://github.com/alex1989hu/kubelet-serving-cert-approver) |
+| **Observability** | [VictoriaMetrics K8s Stack](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack), [VictoriaLogs](https://github.com/VictoriaMetrics/VictoriaMetrics/tree/master/app/victorialogs), [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter), [Metrics Server](https://github.com/kubernetes-sigs/metrics-server), [Node Problem Detector](https://github.com/kubernetes/node-problem-detector) |
+| **Platform & Operations** | [Argo CD](https://github.com/argoproj/argo-cd), [Spegel](https://github.com/spegel-org/spegel), [Talos Backup](https://github.com/siderolabs/talos-backup) |
+| **Workloads** | [Feedloom](https://github.com/nidr0x/feedloom), [Home Assistant](https://github.com/home-assistant/docker), [Homebridge](https://homebridge.io/), [n8n](https://n8n.io/), [TeslaMate](https://github.com/teslamate-org/teslamate), [Transmission](https://github.com/transmission/transmission), [aMule](https://www.amule.org/), [Wallos](https://github.com/ellite/Wallos) |
 
-## 🛠️ Changelog
+## 📁 Repository Structure
 
-Check the [commit history](https://github.com/nidr0x/k8s-gitops/commits/master)
-
-## 🔗 External cloud dependencies
-
-While most of my infrastructure and workloads are self-hosted I do rely upon the cloud for certain key parts of my setup. This saves me from having to worry about two things. Dealing with chicken/egg scenarios and services I critically need whether my cluster is online or not.
-
-| Service                                    | Use                                                                                               | Cost                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------- |
-| [Cloudflare](https://www.cloudflare.com/)  | Domain & R2 (Database backups) & Cloudflare tunnels (exposing applications) & Oauth ( Zero Trust) | ~$10/yr              |
-| [GitHub](https://www.github.com/)          | Repository & CI/CD                                                                                | Free                 |
-| [Brevo](https://www.brevo.com/)            | SMTP email platform                                                                               | Free (up to 300/day) |
-| [ZeroSSL](https://www.zerossl.com/)        | Issuing SSL Certificates via Cert Manager                                                         | Free                 |
-| [Doppler](https://www.doppler.com/)        | Secrets management platform                                                                       | Free                 |
-| [healthchecks.io](https://healthchecks.io) | Monitoring internet connectivity                                                                  | Free                 |
-
-## 📁 Repository structure
-
-The repository is organized into folders by application. Each folder contains the necessary manifest files to deploy the application on a Kubernetes cluster. The `argocd` folder contains files for setting up and managing ArgoCD.
+```text
+.
+├── argocd/                 # Argo CD bootstrap & app-of-apps definitions
+│   └── apps/               # Child Application manifests
+└── kubernetes/
+    └── main/
+        └── apps/           # Application manifests, Helm values, and Kustomize overlays
+```
 
 ## 🌐 Public Services
 
-As part of my commitment to open-source communities, I offer these public services:
+As part of my commitment to open-source communities, I offer the following public service:
 
-**DNS-over-HTTPS (DoH)**
-🔗 `https://dns.nidr0x.win/dns-query`
+- **DNS-over-HTTPS (DoH)**: `https://dns.nidr0x.win/dns-query`
+  Powered by [TelltaleDNS](https://github.com/paimonsoror/telltaledns) and [Cloudflare](https://www.cloudflare.com). Configuration is available in [`values.yaml`](kubernetes/main/apps/telltaledns/values.yaml).
 
-It is powered by [TelltaleDNS](https://github.com/paimonsoror/telltaledns) + [Cloudflare](https://www.cloudflare.com). The configuration it uses is available [here](https://github.com/nidr0x/k8s-gitops/blob/master/kubernetes/main/apps/telltaledns/values.yaml).
-
-## 🏗️ Architecture Diagram
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
@@ -112,7 +81,7 @@ flowchart LR
     TAL --> PLATFORM
 
     subgraph APPS["Workloads"]
-      APP1["Miniflux / Nextflux / Home Assistant / Transmission / TeslaMate"]
+      APP1["Feedloom / Home Assistant / n8n / TeslaMate / Transmission / Wallos"]
     end
 
     PLATFORM --> APPS
@@ -121,7 +90,24 @@ flowchart LR
     PG --> R2["Cloudflare R2 (DB backups via Barman)"]
 ```
 
-## TO-DO
+## 🔗 External Cloud Dependencies
+
+While most of my infrastructure and workloads are self-hosted, I rely on a few cloud services for chicken-and-egg scenarios and out-of-band availability:
+
+| Service | Use | Cost |
+| --- | --- | --- |
+| [Cloudflare](https://www.cloudflare.com/) | Domain, R2 (DB backups), Tunnels, and Zero Trust | ~$10/yr |
+| [GitHub](https://www.github.com/) | Repository & CI/CD | Free |
+| [Brevo](https://www.brevo.com/) | SMTP email platform | Free (up to 300/day) |
+| [ZeroSSL](https://www.zerossl.com/) | SSL certificates via cert-manager | Free |
+| [Doppler](https://www.doppler.com/) | Secrets management platform | Free |
+| [healthchecks.io](https://healthchecks.io) | Internet connectivity monitoring | Free |
+
+## 🛠️ Changelog
+
+Check the [commit history](https://github.com/nidr0x/k8s-gitops/commits/master).
+
+## 🗺️ Roadmap
 
 - [ ] Move data-center workloads to VLAN 3 while keeping infrastructure management and Corosync on Trusted.
 - [x] Establish the VictoriaMetrics, VictoriaLogs, and Grafana observability stack with dashboards and alerts.
@@ -130,4 +116,4 @@ flowchart LR
 - [ ] Simplify the Argo CD bootstrap and sync/drift configuration.
 - [x] Define and deploy baseline app-scoped NetworkPolicies.
 - [ ] Extend NetworkPolicy coverage to remaining workloads and validate required traffic paths.
-- [x] Create an architecture diagram
+- [x] Create an architecture diagram.
