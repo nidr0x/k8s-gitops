@@ -48,14 +48,11 @@ image:
   pullPolicy: IfNotPresent
 
 persistence:
-  enabled: false
+  enabled: true
+  storageClass: nfs
+  size: 2Gi
 
-auth:
-  bootstrapAdmin:
-    existingSecret: telltaledns-admin
-    usernameKey: username
-    passwordKey: password
-    passwordHashKey: password-hash
+# Local admin bootstrap disabled; authentication is handled via Pocket ID OIDC.
 
 secretMounts:
   - name: unifi
