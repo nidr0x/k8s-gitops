@@ -22,6 +22,7 @@ resources:
   - health-package-configmap.yaml
   - database.yaml
   - secret.yaml
+  - private-packages.yaml
   - pv.yaml
   - pv-nfs4.yaml
   - pvc.yaml
