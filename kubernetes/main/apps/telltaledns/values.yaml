@@ -1,5 +1,4 @@
 mode: scaled
-priorityClassName: system-cluster-critical
 
 cluster:
   site: everest
@@ -8,7 +7,7 @@ cluster:
     key: bootstrap
 
 resolvers:
-  kind: DaemonSet
+  replicas: 2
   resources:
     requests:
       cpu: 50m
@@ -16,10 +15,36 @@ resolvers:
     limits:
       cpu: "1"
       memory: 256Mi
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: telltale
+              app.kubernetes.io/instance: telltaledns
+              app.kubernetes.io/component: resolver
+          topologyKey: kubernetes.io/hostname
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: telltale
+                app.kubernetes.io/instance: telltaledns
+                app.kubernetes.io/component: resolver
+            topologyKey: topology.kubernetes.io/zone
+        - weight: 80
+          podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: telltale
+                app.kubernetes.io/instance: telltaledns
+                app.kubernetes.io/component: all
+            topologyKey: kubernetes.io/hostname
 
 image:
   repository: ghcr.io/paimonsoror/telltale
-  tag: "0.12.0"
+  tag: "0.10.0"
   pullPolicy: IfNotPresent
 
 persistence:
@@ -27,12 +52,7 @@ persistence:
   storageClass: nfs
   size: 2Gi
 
-auth:
-  bootstrapAdmin:
-    existingSecret: telltaledns-admin
-    usernameKey: username
-    passwordKey: password
-    passwordHashKey: password-hash
+# Local admin bootstrap disabled; authentication is handled via Pocket ID OIDC.
 
 secretMounts:
   - name: unifi
@@ -54,7 +74,6 @@ service:
   dns:
     type: ClusterIP
     port: 53
-    includeController: false
   api:
     type: ClusterIP
     port: 8053
@@ -71,7 +90,7 @@ encrypted:
     certManager:
       enabled: true
       issuerRef:
-        name: letsencrypt-prod
+        name: zerossl-prod
         kind: ClusterIssuer
       dnsNames:
         - dns.nidr0x.win
@@ -86,7 +105,7 @@ prometheusRule:
   enabled: false
 
 grafanaDashboard:
-  enabled: true
+  enabled: false
 
 config: |
   [access]
@@ -143,7 +162,9 @@ config: |
   trusted_proxies = ["10.244.0.0/16"]
 
   [auth.oidc]
-  public_url = "https://dns.nidr0x.win"
+  public_url = "https://telltale.nidr0x.win"
+  disable_local_login = true
+  auto_start = true
 
   [[auth.oidc.provider]]
   id = "pocketid"
@@ -151,20 +172,7 @@ config: |
   issuer = "https://id.nidr0x.win"
   client_id = "telltaledns"
   client_secret_file = "/etc/telltale-secrets/oidc/client_secret"
-  scopes = ["openid", "profile", "email", "groups"]
   groups_claim = "groups"
-
-  [[auth.oidc.provider.role]]
-  group = "telltale-admins"
-  role = "admin"
-
-  [[auth.oidc.provider.role]]
-  group = "telltale-operators"
-  role = "operator"
-
-  [[auth.oidc.provider.role]]
-  group = "telltale-viewers"
-  role = "viewer"
 
   [dnssec]
   mode = "validate"
@@ -213,11 +221,6 @@ config: |
   type = "A"
   value = "192.168.1.11"
 
-  [[record]]
-  name = "dns.nidr0x.win"
-  type = "A"
-  value = "192.168.1.221"
-
   [clients]
   router_macs = true
 
@@ -239,14 +242,24 @@ config: |
   note = "Kubernetes CoreDNS via CiliumInternalIP SNAT (hourly LAN PTR discovery)"
 
   [[list]]
-  name = "hagezi-pro"
+  name = "oisd-full"
   kind = "block"
-  url = "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt"
+  url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_27.txt"
+
+  [[list]]
+  name = "adguard-dns"
+  kind = "block"
+  url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt"
 
   [[list]]
   name = "admiral"
   kind = "block"
   url = "https://raw.githubusercontent.com/LanikSJ/ubo-filters/main/filters/getadmiral-domains.txt"
+
+  [[list]]
+  name = "easylist-cookie"
+  kind = "block"
+  url = "https://secure.fanboy.co.nz/fanboy-cookiemonster.txt"
 
   [[list]]
   name = "anudeepnd-allow"
@@ -281,10 +294,14 @@ config: |
     "@@||*.iwork.apple.com^",
     "@@||*.lenta.ru^",
     "@@||*.smartsheet.com^",
+    "@@||ad.doubleclick.net^",
     "@@||ads-resources.waze.com^$important",
     "@@||adsassets.waze.com^$important",
     "@@||ae01.alicdn.com^",
+    "@@||analytics.google.com^$important",
     "@@||analytics.query.yahoo.com^$important",
+    "@@||api2.amplitude.com^$important",
+    "@@||app-measurement.com^$important",
     "@@||app-site-association.cdn-apple.com^",
     "@@||app-site-association.networking.apple^",
     "@@||app.link^",
@@ -294,6 +311,7 @@ config: |
     "@@||certs.apple.com^",
     "@@||clickserve.dartsearch.net^",
     "@@||clk.tradedoubler.com^",
+    "@@||control.kochava.com^$important",
     "@@||crl.apple.com^",
     "@@||crl3.digicert.com^",
     "@@||crl4.digicert.com^",
@@ -309,6 +327,7 @@ config: |
     "@@||itunes.com^",
     "@@||js-agent.newrelic.com^",
     "@@||local^$important",
+    "@@||marketingplatform.google.com^$important",
     "@@||mask-api.icloud.com^",
     "@@||mask-h2.icloud.com^",
     "@@||mask.apple-dns.net^",
@@ -327,6 +346,7 @@ config: |
     "@@||pirate-bay.net^",
     "@@||pos-device.apple.com^",
     "@@||quantcast.com^",
+    "@@||region1.app-measurement.com^$important",
     "@@||rollbar.com^",
     "@@||s.click.aliexpress.com^",
     "@@||s.youtube.com^",
@@ -335,6 +355,7 @@ config: |
     "@@||shareasale.com^$important",
     "@@||slack-edge.com^",
     "@@||slack.com^",
+    "@@||ssl.google-analytics.com^$important",
     "@@||svocento.com^",
     "@@||sync.richaudience.com^",
     "@@||tags.tiqcdn.com^$important",
@@ -348,5 +369,8 @@ config: |
     "@@||valid.apple.com^",
     "@@||www.anrdoezrs.net^$important",
     "@@||www.emjcd.com^$important",
+    "@@||www.google-analytics.com^$important",
+    "@@||www.googleadservices.com^",
     "||awmdm.com^$important",
+    "||raw.githubusercontent.com^$dnstype=~A",
   ]
