@@ -1,0 +1,19 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: homeassistant-private-packages
+  namespace: homeassistant
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler-auth-api
+  target:
+    name: homeassistant-private-packages
+    creationPolicy: Owner
+  data:
+    - secretKey: energy.yaml
+      remoteRef:
+        key: HA_PACKAGE_ENERGY_YAML
+    - secretKey: health.yaml
+      remoteRef:
+        key: HA_PACKAGE_HEALTH_YAML
