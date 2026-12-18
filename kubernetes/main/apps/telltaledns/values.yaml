@@ -141,6 +141,7 @@ config: |
   public_url = "https://dns.nidr0x.win"
   disable_local_login = true
   auto_start = true
+  allowed_admin_networks = []
 
   [[auth.oidc.provider]]
   id = "pocketid"
