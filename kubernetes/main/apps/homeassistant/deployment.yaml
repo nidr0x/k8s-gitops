@@ -5,7 +5,8 @@ metadata:
   labels:
     alerts.nidr0x.win/enabled: "true"
   annotations:
-    configmap.reloader.stakater.com/reload: homeassistant-configmap,homeassistant-energy-package,homeassistant-health-package
+    configmap.reloader.stakater.com/reload: homeassistant-configmap
+    secret.reloader.stakater.com/reload: homeassistant-private-packages
 spec:
   replicas: 1
   revisionHistoryLimit: 3
@@ -105,9 +106,11 @@ spec:
             - name: homeassistant-energy-package
               mountPath: /config/packages/energy.yaml
               subPath: energy.yaml
+              readOnly: true
             - name: homeassistant-health-package
               mountPath: /config/packages/health.yaml
               subPath: health.yaml
+              readOnly: true
         - name: wait-for-database
           image: homeassistant/home-assistant:2026.12
           imagePullPolicy: IfNotPresent
@@ -179,9 +182,11 @@ spec:
             - name: homeassistant-energy-package
               mountPath: /config/packages/energy.yaml
               subPath: energy.yaml
+              readOnly: true
             - name: homeassistant-health-package
               mountPath: /config/packages/health.yaml
               subPath: health.yaml
+              readOnly: true
           startupProbe:
             tcpSocket:
               port: http
@@ -228,8 +233,14 @@ spec:
           configMap:
             name: homeassistant-tesla-no-cable
         - name: homeassistant-energy-package
-          configMap:
-            name: homeassistant-energy-package
+          secret:
+            secretName: homeassistant-private-packages
+            items:
+              - key: energy.yaml
+                path: energy.yaml
         - name: homeassistant-health-package
-          configMap:
-            name: homeassistant-health-package
+          secret:
+            secretName: homeassistant-private-packages
+            items:
+              - key: health.yaml
+                path: health.yaml
