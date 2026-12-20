@@ -35,3 +35,9 @@ repos:
         types: [yaml]
         # Upstream release manifest; its empty Secret is intentional.
         exclude: ^kubernetes/main/apps/cloudnative-pg/barman-cloud-plugin\.yaml$
+      - id: check-ha-private-packages
+        name: Block private Home Assistant packages and device identifiers
+        entry: .pre-commit-hooks/check-ha-private-packages.py
+        language: script
+        files: ^kubernetes/main/apps/homeassistant/
+        types: [yaml]
