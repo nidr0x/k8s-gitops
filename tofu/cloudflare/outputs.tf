@@ -19,3 +19,12 @@ output "tunnel_routes" {
   description = "Cloudflare Zero Trust tunnel routes inventory."
   value       = data.cloudflare_zero_trust_tunnel_cloudflared_routes.all.result
 }
+
+output "crodri_pages_domains" {
+  description = "Cloudflare Pages custom domains tracked for crodri.com."
+  value = {
+    apex   = data.cloudflare_pages_domain.crodri_com_apex.domain_name
+    uptime = cloudflare_pages_domain.uptime_crodri_com.name
+    radian = cloudflare_pages_domain.radian_crodri_com.name
+  }
+}
