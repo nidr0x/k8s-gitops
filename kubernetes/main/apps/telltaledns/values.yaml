@@ -173,6 +173,8 @@ config: |
     "loapp.caixabank.es",
     "api.obsly.caixabank.es",
     "webm.caixabank.es",
+    "apicollector.private.caixabank.com",
+    "apimobile.private.caixabank.com",
   ]
 
   [cache]
