@@ -32,3 +32,28 @@ data "cloudflare_pages_domain" "radian_nidr0x_win" {
   project_name = data.cloudflare_pages_project.radian.name
   domain_name  = "radian.nidr0x.win"
 }
+
+// Cloudflare-managed Pages assets relevant to crodri.com.
+
+data "cloudflare_pages_project" "crodri_com" {
+  account_id   = local.cloudflare_account_id
+  project_name = "crodri-com"
+}
+
+data "cloudflare_pages_domain" "crodri_com_apex" {
+  account_id   = local.cloudflare_account_id
+  project_name = data.cloudflare_pages_project.crodri_com.name
+  domain_name  = local.crodri_com_zone_name
+}
+
+resource "cloudflare_pages_domain" "uptime_crodri_com" {
+  account_id   = local.cloudflare_account_id
+  project_name = data.cloudflare_pages_project.uptimeflare.name
+  name         = "uptime.crodri.com"
+}
+
+resource "cloudflare_pages_domain" "radian_crodri_com" {
+  account_id   = local.cloudflare_account_id
+  project_name = data.cloudflare_pages_project.radian.name
+  name         = "radian.crodri.com"
+}
