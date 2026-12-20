@@ -45,3 +45,15 @@ spec:
       allowedRoutes:
         namespaces:
           from: All
+    - protocol: HTTPS
+      port: 443
+      name: https-gateway-crodri
+      hostname: "*.crodri.com"
+      tls:
+        certificateRefs:
+          - kind: Secret
+            name: wildcard-crodri-com-tls
+            namespace: cert-manager
+      allowedRoutes:
+        namespaces:
+          from: All
