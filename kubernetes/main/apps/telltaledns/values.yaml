@@ -166,6 +166,16 @@ config: |
 
   [dnssec]
   mode = "validate"
+  negative_trust_anchors = [
+    "loapp-mr.xarin.caixabank.es",
+    "apimobile.private.xarin.caixabank.es",
+    "apis4.xarin.caixabank.es",
+    "loapp.caixabank.es",
+    "api.obsly.caixabank.es",
+    "webm.caixabank.es",
+    "apicollector.private.caixabank.com",
+    "apimobile.private.caixabank.com",
+  ]
 
   [cache]
   max_bytes = "32MiB"
