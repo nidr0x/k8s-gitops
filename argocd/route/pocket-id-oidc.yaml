@@ -17,9 +17,9 @@ metadata:
 spec:
   name: Argo CD
   pkceEnabled: true
-  launchUrl: https://argocd.nidr0x.win
+  launchUrl: https://argocd.crodri.com
   callbackUrls:
-    - https://argocd.nidr0x.win/auth/callback
+    - https://argocd.crodri.com/auth/callback
   allowedUserGroups:
     - name: argocd-admins
   secret:

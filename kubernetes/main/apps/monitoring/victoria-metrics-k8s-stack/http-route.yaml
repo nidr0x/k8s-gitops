@@ -4,21 +4,21 @@ metadata:
   name: victoriametrics-grafana
   namespace: kube-monitoring
   annotations:
-    external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
+    external-dns.alpha.kubernetes.io/target: ip.crodri.com
 spec:
   parentRefs:
     - name: external
       kind: Gateway
       group: gateway.networking.k8s.io
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
     - name: internal
       kind: Gateway
       group: gateway.networking.k8s.io
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
   hostnames:
-    - "monitoring.nidr0x.win"
+    - "monitoring.crodri.com"
   rules:
     - matches:
         - path:
