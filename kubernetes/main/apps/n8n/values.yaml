@@ -24,7 +24,7 @@ binaryData:
   mode: filesystem
 
 main:
-  editorBaseUrl: https://n8n.nidr0x.win
+  editorBaseUrl: https://n8n.crodri.com
 
   resources:
     requests:
@@ -39,7 +39,7 @@ main:
     size: 2Gi
 
   extraEnvVars:
-    WEBHOOK_URL: https://n8n.nidr0x.win
+    WEBHOOK_URL: https://n8n.crodri.com
     N8N_PROXY_HOPS: "1"
     DB_POSTGRESDB_PASSWORD_FILE: /var/run/secrets/n8n-database/password
 

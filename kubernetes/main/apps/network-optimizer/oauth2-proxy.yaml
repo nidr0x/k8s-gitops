@@ -45,8 +45,8 @@ spec:
                 - ALL
           args:
             - --provider=oidc
-            - --oidc-issuer-url=https://id.nidr0x.win
-            - --redirect-url=https://optimizer.nidr0x.win/oauth2/callback
+            - --oidc-issuer-url=https://id.crodri.com
+            - --redirect-url=https://optimizer.crodri.com/oauth2/callback
             - --upstream=http://network-optimizer.network-optimizer.svc.cluster.local:8042
             - --http-address=0.0.0.0:4180
             - --email-domain=*

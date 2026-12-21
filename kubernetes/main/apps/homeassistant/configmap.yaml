@@ -11,8 +11,8 @@ data:
       name: Everest
       country: ES
       currency: EUR
-      external_url: "https://ha.nidr0x.win"
-      internal_url: "https://ha.nidr0x.win"
+      external_url: "https://ha.crodri.com"
+      internal_url: "https://ha.crodri.com"
       packages: !include_dir_named packages
       time_zone: Europe/Madrid
       unit_system: metric

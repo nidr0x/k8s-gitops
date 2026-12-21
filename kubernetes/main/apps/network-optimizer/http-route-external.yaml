@@ -4,15 +4,15 @@ metadata:
   name: network-optimizer-external
   namespace: network-optimizer
   annotations:
-    external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
+    external-dns.alpha.kubernetes.io/target: ip.crodri.com
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
 spec:
   parentRefs:
     - name: external
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
   hostnames:
-    - "optimizer.nidr0x.win"
+    - "optimizer.crodri.com"
   rules:
     - matches:
         - path:
