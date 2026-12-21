@@ -92,3 +92,8 @@ import {
   to = cloudflare_ruleset.nidr0x_win_firewall_custom
   id = "zones/e9805115c69cf5984ca29eea02f7aadd/5f8fc2e2c29e47ca92de1c23aecba66b"
 }
+
+import {
+  to = cloudflare_ruleset.nidr0x_win_redirect
+  id = "zones/e9805115c69cf5984ca29eea02f7aadd/8e9e073892bb43a49a851a3a2b6b991d"
+}
