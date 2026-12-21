@@ -69,6 +69,7 @@ encrypted:
         name: letsencrypt-prod
         kind: ClusterIssuer
       dnsNames:
+        - dns.nidr0x.win
         - dns.crodri.com
 
 networkPolicy:

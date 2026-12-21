@@ -4,18 +4,18 @@ metadata:
   name: telltaledns-doh
   namespace: telltaledns
   annotations:
-    external-dns.alpha.kubernetes.io/target: ip.crodri.com
+    external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
     external-dns.alpha.kubernetes.io/cloudflare-proxied: "true"
 spec:
   parentRefs:
     - name: external
       namespace: gateway
-      sectionName: https-gateway-crodri
+      sectionName: https-gateway
     - name: internal
       namespace: gateway
-      sectionName: https-gateway-crodri
+      sectionName: https-gateway
   hostnames:
-    - "dns.crodri.com"
+    - "dns.nidr0x.win"
   rules:
     - matches:
         - path:
