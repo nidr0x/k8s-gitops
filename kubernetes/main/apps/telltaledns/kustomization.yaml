@@ -6,6 +6,7 @@ resources:
   - secret.yaml
   - http-route.yaml
   - http-route-doh.yaml
+  - http-route-doh-crodri.yaml
   - backend-tls-policy.yaml
   - pdb.yaml
   - vmservicescrape.yaml
