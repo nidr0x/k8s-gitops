@@ -37,7 +37,7 @@ spec:
               protocol: TCP
           env:
             - name: APP_URL
-              value: https://id.nidr0x.win
+              value: https://id.crodri.com
             - name: PORT
               value: "1411"
             - name: DB_CONNECTION_STRING
