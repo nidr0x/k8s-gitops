@@ -57,7 +57,7 @@ spec:
             - name: PORT
               value: "8080"
             - name: APP_PUBLIC_URL
-              value: https://rss.nidr0x.win
+              value: https://rss.crodri.com
             - name: SESSION_COOKIE_SECURE
               value: "true"
             - name: FEED_POLL_MINUTES
@@ -65,9 +65,9 @@ spec:
             - name: OIDC_ENABLED
               value: "true"
             - name: OIDC_ISSUER_URL
-              value: https://id.nidr0x.win
+              value: https://id.crodri.com
             - name: OIDC_REDIRECT_URI
-              value: https://rss.nidr0x.win/auth/callback
+              value: https://rss.crodri.com/auth/callback
             - name: OIDC_CLIENT_ID
               valueFrom:
                 secretKeyRef:

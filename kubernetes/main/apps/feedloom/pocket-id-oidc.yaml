@@ -18,9 +18,9 @@ spec:
   name: Feedloom
   clientID: feedloom
   pkceEnabled: true
-  launchUrl: https://rss.nidr0x.win
+  launchUrl: https://rss.crodri.com
   callbackUrls:
-    - https://rss.nidr0x.win/auth/callback
+    - https://rss.crodri.com/auth/callback
   allowedUserGroups:
     - name: feedloom-users
   secret:

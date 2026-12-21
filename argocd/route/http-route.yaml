@@ -4,17 +4,17 @@ metadata:
   name: argocd
   namespace: argocd
   annotations:
-    external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
+    external-dns.alpha.kubernetes.io/target: ip.crodri.com
 spec:
   parentRefs:
     - name: external
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
     - name: internal
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
   hostnames:
-    - "argocd.nidr0x.win"
+    - "argocd.crodri.com"
   rules:
     - matches:
         - path:
