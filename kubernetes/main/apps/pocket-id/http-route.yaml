@@ -3,17 +3,17 @@ kind: HTTPRoute
 metadata:
   name: pocket-id
   annotations:
-    external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
+    external-dns.alpha.kubernetes.io/target: ip.crodri.com
 spec:
   parentRefs:
     - name: external
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
     - name: internal
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
   hostnames:
-    - id.nidr0x.win
+    - id.crodri.com
   rules:
     - matches:
         - path:
