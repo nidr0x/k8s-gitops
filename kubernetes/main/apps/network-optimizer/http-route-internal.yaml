@@ -7,9 +7,9 @@ spec:
   parentRefs:
     - name: internal
       namespace: gateway
-      sectionName: https-gateway
+      sectionName: https-gateway-crodri
   hostnames:
-    - "optimizer.nidr0x.win"
+    - "optimizer.crodri.com"
   rules:
     - matches:
         - path:

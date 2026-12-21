@@ -93,6 +93,6 @@ spec:
             - name: MQTT_HOME_ASSISTANT_DISCOVERY
               value: "true"
             - name: MQTT_HOME_ASSISTANT_DISCOVERY_URL
-              value: https://tesla.nidr0x.win/
+              value: https://tesla.crodri.com/
             - name: MQTT_HOME_ASSISTANT_DISCOVERY_PREFIX
               value: homeassistant

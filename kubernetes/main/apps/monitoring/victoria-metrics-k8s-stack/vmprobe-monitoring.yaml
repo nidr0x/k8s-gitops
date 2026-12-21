@@ -12,9 +12,9 @@ spec:
   targets:
     static:
       targets:
-        - https://monitoring.nidr0x.win/grafana/api/health
-        - https://id.nidr0x.win/healthz
-        - https://dns.nidr0x.win/dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
+        - https://monitoring.crodri.com/grafana/api/health
+        - https://id.crodri.com/healthz
+        - https://dns.crodri.com/dns-query?dns=AAABAAABAAAAAAAAA3d3dwdleGFtcGxlA2NvbQAAAQAB
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule

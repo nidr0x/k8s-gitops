@@ -17,13 +17,13 @@ server:
   ingress:
     enabled: false
     hosts:
-      - name: monitoring.nidr0x.win
+      - name: monitoring.crodri.com
         path:
           - /victorialogs
     pathType: Prefix
     tls:
       - hosts:
-          - monitoring.nidr0x.win
+          - monitoring.crodri.com
 vector:
   enabled: true
   role: Agent

@@ -4,7 +4,7 @@ metadata:
   name: external
   namespace: gateway
   annotations:
-    external-dns.alpha.kubernetes.io/target: ip.nidr0x.win
+    external-dns.alpha.kubernetes.io/target: ip.crodri.com
 spec:
   gatewayClassName: cilium
   addresses:
