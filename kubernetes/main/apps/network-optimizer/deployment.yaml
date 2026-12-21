@@ -52,7 +52,7 @@ spec:
             - name: TZ
               value: "Europe/Madrid"
             - name: REVERSE_PROXIED_HOST_NAME
-              value: "optimizer.nidr0x.win"
+              value: "optimizer.crodri.com"
             - name: IPERF3_SERVER_ENABLED
               value: "false"
             - name: TRUSTED_PROXIES

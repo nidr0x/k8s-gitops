@@ -32,11 +32,13 @@ spec:
               protocol: TCP
           rules:
             dns:
-              - matchName: monitoring.nidr0x.win
-              - matchName: dns.nidr0x.win
+              - matchName: monitoring.crodri.com
+              - matchName: id.crodri.com
+              - matchName: dns.crodri.com
     - toFQDNs:
-        - matchName: monitoring.nidr0x.win
-        - matchName: dns.nidr0x.win
+        - matchName: monitoring.crodri.com
+        - matchName: id.crodri.com
+        - matchName: dns.crodri.com
       toPorts:
         - ports:
             - port: "443"
