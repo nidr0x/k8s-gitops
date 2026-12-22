@@ -19,7 +19,7 @@ resolvers:
 
 image:
   repository: ghcr.io/paimonsoror/telltale
-  tag: "0.13.0"
+  tag: "0.14.0"
   pullPolicy: IfNotPresent
 
 persistence:
