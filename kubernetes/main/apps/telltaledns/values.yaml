@@ -84,6 +84,10 @@ prometheusRule:
 grafanaDashboard:
   enabled: true
 
+kubernetes:
+  gatewayApi:
+    enabled: true
+
 config: |
   [access]
   allowed_networks = ["0.0.0.0/0", "::/0"]
@@ -206,6 +210,16 @@ config: |
   [local]
   auto_ptr = true
   default_ttl = 300
+
+  [[zone]]
+  name = "crodri.com"
+  [zone.kubernetes]
+  gateways = ["gateway/internal"]
+
+  [[zone]]
+  name = "nidr0x.win"
+  [zone.kubernetes]
+  gateways = ["gateway/internal"]
 
   [[record]]
   name = "unifi.lan"
