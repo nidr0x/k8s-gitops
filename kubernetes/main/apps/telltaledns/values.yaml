@@ -9,6 +9,8 @@ cluster:
 
 resolvers:
   kind: DaemonSet
+  podDisruptionBudget:
+    enabled: false
   resources:
     requests:
       cpu: 50m
