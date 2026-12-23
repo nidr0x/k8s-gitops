@@ -29,7 +29,7 @@ spec:
   receivers:
     - name: opensre-webhook
       webhook_configs:
-        - url: http://192.168.1.209:9094/alertmanager
+        - url: http://192.168.5.209:9094/alertmanager
           send_resolved: true
           timeout: 10s
           http_config:

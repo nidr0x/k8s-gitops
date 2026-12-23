@@ -78,6 +78,7 @@ resource "proxmox_virtual_environment_vm" "worker_01" {
     firewall    = true
     mac_address = "BC:24:11:85:FB:FC"
     model       = "virtio"
+    vlan_id     = 3
   }
 
   operating_system {
@@ -179,6 +180,7 @@ resource "proxmox_virtual_environment_vm" "worker_02" {
     firewall    = true
     mac_address = "BC:24:11:CA:61:A3"
     model       = "virtio"
+    vlan_id     = 3
   }
 
   operating_system {
@@ -278,6 +280,7 @@ resource "proxmox_virtual_environment_vm" "opensre" {
     firewall    = false
     mac_address = "BC:24:11:51:E7:E0"
     model       = "virtio"
+    vlan_id     = 3
   }
 
   operating_system {
