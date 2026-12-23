@@ -19,5 +19,5 @@ spec:
     readOnly: false
     volumeHandle: teslamate-mqtt-data-nfs4
     volumeAttributes:
-      server: 192.168.1.10
+      server: 192.168.5.10
       share: /homelab/pvc-1daed4df-afde-49f5-9d04-32cafe180f87

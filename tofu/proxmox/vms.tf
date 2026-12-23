@@ -28,6 +28,7 @@ resource "proxmox_virtual_environment_vm" "controlplane_01" {
     firewall    = false
     mac_address = "BC:24:11:9C:06:43"
     model       = "virtio"
+    vlan_id     = 3
   }
 
   operating_system {
@@ -127,9 +128,10 @@ resource "proxmox_virtual_environment_vm" "controlplane_02" {
 
   network_device {
     bridge      = "vmbr0"
-    firewall    = true
+    firewall    = false
     mac_address = "BC:24:11:75:DD:27"
     model       = "virtio"
+    vlan_id     = 3
   }
 
   operating_system {
@@ -229,9 +231,10 @@ resource "proxmox_virtual_environment_vm" "controlplane_03" {
 
   network_device {
     bridge      = "vmbr0"
-    firewall    = true
+    firewall    = false
     mac_address = "BC:24:11:FA:05:75"
     model       = "virtio"
+    vlan_id     = 3
   }
 
   operating_system {

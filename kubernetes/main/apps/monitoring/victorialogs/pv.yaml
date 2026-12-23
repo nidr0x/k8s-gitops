@@ -19,5 +19,5 @@ spec:
     readOnly: false
     volumeHandle: victorialogs-server-nfs4
     volumeAttributes:
-      server: 192.168.1.10
+      server: 192.168.5.10
       share: /homelab/pvc-ceee346e-698b-449c-84c0-4fd76c2fc350
