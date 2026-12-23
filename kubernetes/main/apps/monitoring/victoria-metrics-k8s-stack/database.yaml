@@ -6,7 +6,7 @@ metadata:
 spec:
   instances: 1
   enablePDB: false
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-bookworm
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-bookworm
 
   bootstrap:
     recovery:
