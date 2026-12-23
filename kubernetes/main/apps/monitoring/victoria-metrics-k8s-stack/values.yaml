@@ -15,11 +15,7 @@ defaultDatasources:
         isDefault: false
         editable: true
   victorialogs:
-    datasources:
-      - name: VictoriaLogs (DS)
-        access: proxy
-        type: victoriametrics-logs-datasource
-        editable: true
+    datasources: []
   alertmanager:
     datasources:
       - name: Alertmanager
@@ -128,11 +124,11 @@ grafana:
     runAsGroup: 2002
     runAsNonRoot: true
     runAsUser: 1001
-  replicas: 2
+  replicas: 1
   deploymentStrategy:
     type: RollingUpdate
   podDisruptionBudget:
-    enabled: true
+    enabled: false
     minAvailable: 1
   topologySpreadConstraints:
     - maxSkew: 1
@@ -513,7 +509,23 @@ kubeControllerManager:
   enabled: false
 
 kubeEtcd:
-  enabled: false
+  enabled: true
+  endpoints:
+    - 192.168.1.90
+    - 192.168.1.91
+    - 192.168.1.92
+    - 192.168.5.90
+    - 192.168.5.91
+    - 192.168.5.92
+  service:
+    enabled: true
+    port: 2381
+    targetPort: 2381
+  vmScrape:
+    spec:
+      endpoints:
+        - port: http-metrics
+          scheme: http
 
 kubeScheduler:
   enabled: false
