@@ -5,7 +5,7 @@ metadata:
 spec:
   instances: 1
   enablePDB: false
-  imageName: ghcr.io/cloudnative-pg/postgresql:18.4-standard-bookworm
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-system-trixie
   bootstrap:
     recovery:
       database: pocketid
@@ -25,7 +25,7 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: pocket-id-database
-        serverName: pocket-id-database-pg18
+        serverName: pocket-id-database-pg19
   storage:
     pvcTemplate:
       accessModes:
