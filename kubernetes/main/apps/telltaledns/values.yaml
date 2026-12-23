@@ -8,6 +8,8 @@ cluster:
 
 resolvers:
   replicas: 2
+  podDisruptionBudget:
+    enabled: false
   resources:
     requests:
       cpu: 50m
@@ -134,6 +136,11 @@ config: |
     "192.168.1.100/32",
     "192.168.1.102/32",
     "192.168.1.103/32",
+    "192.168.5.90/32",
+    "192.168.5.91/32",
+    "192.168.5.92/32",
+    "192.168.5.100/32",
+    "192.168.5.103/32",
     "173.245.48.0/20",
     "103.21.244.0/22",
     "103.22.200.0/22",
@@ -163,6 +170,8 @@ config: |
 
   [auth.oidc]
   public_url = "https://telltale.nidr0x.win"
+  disable_local_login = true
+  auto_start = true
 
   [[auth.oidc.provider]]
   id = "pocketid"
