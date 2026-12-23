@@ -7,6 +7,10 @@ metadata:
 spec:
   externalIPs: true
   loadBalancerIPs: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist
   serviceSelector:
     matchLabels:
       homelab.nidr0x.dev/l2-announce: "true"
@@ -18,6 +22,10 @@ metadata:
   namespace: kube-system
 spec:
   loadBalancerIPs: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist
   serviceSelector:
     matchLabels:
       io.cilium.gateway/owning-gateway: internal
