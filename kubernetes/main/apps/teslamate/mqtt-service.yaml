@@ -6,7 +6,7 @@ metadata:
     app: teslamate-mqtt
     homelab.nidr0x.dev/l2-announce: "true"
   annotations:
-    io.cilium/lb-ipam-ips: 192.168.1.242
+    io.cilium/lb-ipam-ips: 192.168.5.242
 spec:
   type: LoadBalancer
   ports:
