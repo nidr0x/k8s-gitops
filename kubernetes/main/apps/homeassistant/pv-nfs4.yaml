@@ -17,5 +17,5 @@ spec:
     readOnly: false
     volumeHandle: homeassistant-config-nfs4
     volumeAttributes:
-      server: 192.168.1.10
+      server: 192.168.5.10
       share: /homelab/homeassistant
