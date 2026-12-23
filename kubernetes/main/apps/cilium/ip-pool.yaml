@@ -4,7 +4,5 @@ metadata:
   name: int-pool
 spec:
   blocks:
-    - start: "192.168.1.220"
-      stop: "192.168.1.249"
     - start: "192.168.5.220"
       stop: "192.168.5.249"

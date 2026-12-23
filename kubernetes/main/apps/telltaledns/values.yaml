@@ -234,12 +234,12 @@ config: |
   [[record]]
   name = "truenas.lan"
   type = "A"
-  value = "192.168.1.10"
+  value = "192.168.5.10"
 
   [[record]]
   name = "everest.lan"
   type = "A"
-  value = "192.168.1.11"
+  value = "192.168.5.11"
 
   [[record]]
   name = "dns.nidr0x.win"
