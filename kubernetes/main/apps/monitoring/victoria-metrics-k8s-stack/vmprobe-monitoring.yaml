@@ -47,7 +47,7 @@ spec:
             scope: homelab-apps
           annotations:
             description: LAN DNS endpoint {{ $labels.instance }} has failed DNS probes for at least three minutes.
-            summary: Primary LAN DNS (192.168.1.241) is unavailable.
+            summary: Primary LAN DNS is unavailable.
 ---
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMProbe
@@ -63,4 +63,4 @@ spec:
   targets:
     static:
       targets:
-        - 192.168.1.241:53
+        - 192.168.5.241:53
