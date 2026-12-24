@@ -44,7 +44,7 @@ spec:
             - port: "443"
               protocol: TCP
     - toCIDR:
-        - 192.168.1.241/32
+        - 192.168.5.241/32
       toPorts:
         - ports:
             - port: "53"
