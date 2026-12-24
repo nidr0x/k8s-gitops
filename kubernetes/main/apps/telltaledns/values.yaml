@@ -242,6 +242,26 @@ config: |
   value = "192.168.5.11"
 
   [[record]]
+  name = "nidr0x.win"
+  type = "A"
+  value = "192.168.5.221"
+
+  [[record]]
+  name = "*.nidr0x.win"
+  type = "A"
+  value = "192.168.5.221"
+
+  [[record]]
+  name = "crodri.com"
+  type = "A"
+  value = "192.168.5.221"
+
+  [[record]]
+  name = "*.crodri.com"
+  type = "A"
+  value = "192.168.5.221"
+
+  [[record]]
   name = "dns.nidr0x.win"
   type = "A"
   value = "192.168.1.221"
