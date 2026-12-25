@@ -39,33 +39,17 @@ resource "cloudflare_ruleset" "nidr0x_win_redirect" {
       }
     },
     {
-      ref         = "redirect_uptime_to_crodri"
-      description = "Redirect uptime.nidr0x.win to uptime.crodri.com"
+      ref         = "redirect_subdomains_to_crodri"
+      description = "Redirect all *.nidr0x.win subdomains to *.crodri.com"
       enabled     = true
-      expression  = "http.host eq \"uptime.nidr0x.win\""
+      expression  = "(http.request.full_uri wildcard r\"https://*.nidr0x.win/*\")"
       action      = "redirect"
       action_parameters = {
         from_value = {
           status_code           = 301
           preserve_query_string = true
           target_url = {
-            expression = "concat(\"https://uptime.crodri.com\", http.request.uri.path)"
-          }
-        }
-      }
-    },
-    {
-      ref         = "redirect_radian_to_crodri"
-      description = "Redirect radian.nidr0x.win to radian.crodri.com"
-      enabled     = true
-      expression  = "http.host eq \"radian.nidr0x.win\""
-      action      = "redirect"
-      action_parameters = {
-        from_value = {
-          status_code           = 301
-          preserve_query_string = true
-          target_url = {
-            expression = "concat(\"https://radian.crodri.com\", http.request.uri.path)"
+            expression = "wildcard_replace(http.request.full_uri, r\"https://*.nidr0x.win/*\", r\"https://$${1}.crodri.com/$${2}\")"
           }
         }
       }
