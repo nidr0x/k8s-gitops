@@ -13,30 +13,6 @@ spec:
   listeners:
     - protocol: HTTPS
       port: 443
-      name: https-gateway
-      hostname: "*.nidr0x.win"
-      tls:
-        certificateRefs:
-          - kind: Secret
-            name: wildcard-nidr0x-win-tls
-            namespace: cert-manager
-      allowedRoutes:
-        namespaces:
-          from: All
-    - protocol: HTTPS
-      port: 443
-      name: https-domain-gateway
-      hostname: nidr0x.win
-      tls:
-        certificateRefs:
-          - kind: Secret
-            name: wildcard-nidr0x-win-tls
-            namespace: cert-manager
-      allowedRoutes:
-        namespaces:
-          from: All
-    - protocol: HTTPS
-      port: 443
       name: https-gateway-crodri
       hostname: "*.crodri.com"
       tls:
