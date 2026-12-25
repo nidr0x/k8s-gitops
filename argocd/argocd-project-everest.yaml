@@ -30,6 +30,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: talos-backup
       server: https://kubernetes.default.svc
+    - namespace: telltaledns
+      server: https://kubernetes.default.svc
   sourceRepos:
     - https://github.com/cert-manager/cert-manager.git
     - https://github.com/nidr0x/k8s-gitops
@@ -43,6 +45,7 @@ spec:
     - https://kyverno.github.io/kyverno/
     - https://victoriametrics.github.io/helm-charts
     - https://raw.githubusercontent.com/kubernetes-csi/csi-driver-nfs/master/charts
+    - ghcr.io/paimonsoror/charts
     - ghcr.io/sergelogvinov/charts
     - https://github.com/kubernetes-sigs/gateway-api.git
     - https://stakater.github.io/stakater-charts

@@ -10,7 +10,7 @@ spec:
   destination:
     namespace: telltaledns
     server: https://kubernetes.default.svc
-  project: workloads
+  project: everest
   sources:
     - repoURL: https://github.com/nidr0x/k8s-gitops
       targetRevision: master
