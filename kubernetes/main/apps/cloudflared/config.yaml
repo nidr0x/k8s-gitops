@@ -10,18 +10,6 @@ ingress:
   # Home Assistant Companion needs uninterrupted API and WebSocket access. Route
   # it directly to the in-cluster service instead of through the wildcard
   # gateway, while Cloudflare Tunnel remains the only public entry point.
-  - hostname: "ha.nidr0x.win"
-    service: "http://homeassistant.homeassistant.svc.cluster.local:8123"
-    originRequest:
-      http2Origin: false
-  - hostname: "*.nidr0x.win"
-    service: "https://cilium-gateway-external.gateway.svc.cluster.local:443"
-    originRequest:
-      originServerName: "gateway.nidr0x.win"
-  - hostname: "nidr0x.win"
-    service: "https://cilium-gateway-external.gateway.svc.cluster.local:443"
-    originRequest:
-      originServerName: "nidr0x.win"
   - hostname: "ha.crodri.com"
     service: "http://homeassistant.homeassistant.svc.cluster.local:8123"
     originRequest:

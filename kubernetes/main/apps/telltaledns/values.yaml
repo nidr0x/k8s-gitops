@@ -69,7 +69,6 @@ encrypted:
         name: letsencrypt-prod
         kind: ClusterIssuer
       dnsNames:
-        - dns.nidr0x.win
         - dns.crodri.com
 
 networkPolicy:
@@ -260,11 +259,6 @@ config: |
   name = "*.crodri.com"
   type = "A"
   value = "192.168.5.221"
-
-  [[record]]
-  name = "dns.nidr0x.win"
-  type = "A"
-  value = "192.168.1.221"
 
   [[record]]
   name = "dns.crodri.com"

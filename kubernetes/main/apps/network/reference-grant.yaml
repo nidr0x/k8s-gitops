@@ -11,7 +11,4 @@ spec:
   to:
     - group: ""
       kind: Secret
-      name: wildcard-nidr0x-win-tls
-    - group: ""
-      kind: Secret
       name: wildcard-crodri-com-tls
