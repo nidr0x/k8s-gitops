@@ -19,6 +19,7 @@ spec:
         app: network-optimizer
         alerts.nidr0x.win/enabled: "true"
     spec:
+      automountServiceAccountToken: false
       dnsConfig:
         options:
           - name: ndots
