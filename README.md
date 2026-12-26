@@ -27,12 +27,12 @@ This inventory follows the application definitions in [`argocd/apps/`](argocd/ap
 | Category                  | Applications                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Networking & Ingress**  | [Cilium](https://cilium.io/), [Gateway API](https://gateway-api.sigs.k8s.io/), [cloudflared](https://github.com/cloudflare/cloudflared), [External DNS](https://github.com/kubernetes-sigs/external-dns), [cert-manager](https://github.com/cert-manager/cert-manager)                                                                                                                                                                              |
-| **DNS & Filtering**       | [TelltaleDNS](https://github.com/paimonsoror/telltaledns), [AdGuard Home](https://github.com/AdguardTeam/AdGuardHome), [Ferrous DNS](https://github.com/ferrous-dns/ferrous-dns), [Node Local DNS](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)                                                                                                                                                                               |
+| **DNS & Filtering**       | [TelltaleDNS](https://github.com/paimonsoror/telltaledns), [Node Local DNS](https://kubernetes.io/docs/tasks/administer-cluster/nodelocaldns/)                                                                                                                                                                                                                                                                                                      |
 | **Storage & Databases**   | [CloudNativePG](https://github.com/cloudnative-pg/cloudnative-pg) ([Barman Cloud](https://github.com/cloudnative-pg/plugin-barman-cloud)), [CSI Driver NFS](https://github.com/kubernetes-csi/csi-driver-nfs), [Proxmox CSI Plugin](https://github.com/sergelogvinov/proxmox-csi-plugin)                                                                                                                                                            |
 | **Security & Secrets**    | [Pocket ID](https://github.com/pocket-id/pocket-id) ([Operator](https://github.com/aclerici38/pocket-id-operator)), [External Secrets](https://github.com/external-secrets/external-secrets), [Kyverno](https://kyverno.io/), [Secret Reloader](https://github.com/stakater/Reloader), [Kubelet Serving Cert Approver](https://github.com/alex1989hu/kubelet-serving-cert-approver)                                                                 |
 | **Observability**         | [VictoriaMetrics K8s Stack](https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack), [VictoriaLogs](https://github.com/VictoriaMetrics/VictoriaMetrics/tree/master/app/victorialogs), [Blackbox Exporter](https://github.com/prometheus/blackbox_exporter), [Metrics Server](https://github.com/kubernetes-sigs/metrics-server), [Node Problem Detector](https://github.com/kubernetes/node-problem-detector) |
 | **Platform & Operations** | [Argo CD](https://github.com/argoproj/argo-cd), [Spegel](https://github.com/spegel-org/spegel), [Talos Backup](https://github.com/siderolabs/talos-backup)                                                                                                                                                                                                                                                                                          |
-| **Workloads**             | [Feedloom](https://github.com/nidr0x/feedloom), [Home Assistant](https://github.com/home-assistant/docker), [Homebridge](https://homebridge.io/), [n8n](https://n8n.io/), [TeslaMate](https://github.com/teslamate-org/teslamate), [Transmission](https://github.com/transmission/transmission), [aMule](https://www.amule.org/), [Wallos](https://github.com/ellite/Wallos)                                                                        |
+| **Workloads**             | [Feedloom](https://github.com/nidr0x/feedloom), [Home Assistant](https://github.com/home-assistant/docker), [n8n](https://n8n.io/), [Network Optimizer](https://github.com/Ozark-Connect/NetworkOptimizer), [TeslaMate](https://github.com/teslamate-org/teslamate), [Transmission](https://github.com/transmission/transmission), [Wallos](https://github.com/ellite/Wallos)                                                                       |
 
 ## 📁 Repository Structure
 
@@ -138,10 +138,10 @@ flowchart TB
     end
 
     subgraph APPS["Workloads"]
-        APP_HOME["Home Assistant · Homebridge · TeslaMate"]:::app
-        APP_UTIL["Feedloom · n8n · Wallos"]:::app
-        APP_MEDIA["Transmission · aMule"]:::app
-        APP_DNS["TelltaleDNS · AdGuard Home · Ferrous DNS"]:::app
+        APP_HOME["Home Assistant · TeslaMate"]:::app
+        APP_UTIL["Feedloom · n8n · Network Optimizer · Wallos"]:::app
+        APP_MEDIA["Transmission"]:::app
+        APP_DNS["TelltaleDNS"]:::app
     end
 
     U --> CF --> CFLT
