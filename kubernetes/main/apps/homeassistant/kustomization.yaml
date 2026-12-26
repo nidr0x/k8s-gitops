@@ -16,6 +16,11 @@ configMapGenerator:
   - name: homeassistant-tesla-no-cable
     files:
       - tesla-model-3-highland-no-cable.webp=assets/tesla-model-3-highland-no-cable.webp
+  - name: homeassistant-solar-3d-assets
+    files:
+      - everest-solar-3d-card.js=assets/everest-solar-3d-card.js
+      - everest-solar-3d-day.webp=assets/everest-solar-3d-day.webp
+      - everest-solar-3d-night.webp=assets/everest-solar-3d-night.webp
 resources:
   - namespace.yaml
   - database.yaml
