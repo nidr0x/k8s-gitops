@@ -1,0 +1,172 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: main-database
+  namespace: cloudnative-pg
+spec:
+  env:
+    - name: TZ
+      value: UTC
+  instances: 2
+  enablePDB: true
+  imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-bookworm
+  primaryUpdateStrategy: unsupervised
+
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: topology.kubernetes.io/zone
+    podAntiAffinityType: required
+
+  postgresql:
+    parameters:
+      max_connections: "200"
+      shared_buffers: "256MB"
+      max_wal_size: "1GB"
+      min_wal_size: "256MB"
+      archive_timeout: "10min"
+      checkpoint_timeout: "15min"
+      checkpoint_completion_target: "0.9"
+      wal_keep_size: "256MB"
+
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: main-database
+        serverName: main-database-pg19
+
+  storage:
+    pvcTemplate:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 45Gi
+      storageClassName: proxmox-k8s-local
+
+  monitoring:
+    enablePodMonitor: false
+
+  resources:
+    requests:
+      memory: "512Mi"
+      cpu: "200m"
+    limits:
+      memory: "1536Mi"
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: main-database
+  namespace: cloudnative-pg
+spec:
+  configuration:
+    destinationPath: s3://nidr0x-homelab-backups/cloudnative-pg
+    endpointURL: https://de6356c843cfe00a0c3ff3b669892ca9.r2.cloudflarestorage.com
+    s3Credentials:
+      accessKeyId:
+        name: main-database-backup
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: main-database-backup
+        key: SECRET_ACCESS_KEY
+    data:
+      compression: bzip2
+      encryption: AES256
+    wal:
+      compression: bzip2
+      maxParallel: 4
+      encryption: AES256
+  retentionPolicy: "7d"
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: main-database-backup
+  namespace: cloudnative-pg
+spec:
+  schedule: "0 0 1 * * *"
+  backupOwnerReference: self
+  cluster:
+    name: main-database
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: main-database-homeassistant
+  namespace: cloudnative-pg
+spec:
+  cluster:
+    name: main-database
+  ensure: present
+  databaseReclaimPolicy: retain
+  name: homeassistant
+  owner: homeassistant
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: main-database-n8n
+  namespace: cloudnative-pg
+spec:
+  cluster:
+    name: main-database
+  ensure: present
+  databaseReclaimPolicy: retain
+  name: n8n
+  owner: n8n
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: main-database-teslamate
+  namespace: cloudnative-pg
+spec:
+  cluster:
+    name: main-database
+  ensure: present
+  databaseReclaimPolicy: retain
+  name: teslamate
+  owner: teslamate
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: main-database-feedloom
+  namespace: cloudnative-pg
+spec:
+  cluster:
+    name: main-database
+  ensure: present
+  databaseReclaimPolicy: retain
+  name: feedloom
+  owner: feedloom
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: main-database-grafana
+  namespace: cloudnative-pg
+spec:
+  cluster:
+    name: main-database
+  ensure: present
+  databaseReclaimPolicy: retain
+  name: grafana
+  owner: grafana
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: main-database-pocketid
+  namespace: cloudnative-pg
+spec:
+  cluster:
+    name: main-database
+  ensure: present
+  databaseReclaimPolicy: retain
+  name: pocketid
+  owner: pocketid
