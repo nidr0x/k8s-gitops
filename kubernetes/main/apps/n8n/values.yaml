@@ -10,11 +10,11 @@ db:
   type: postgresdb
 
 externalPostgresql:
-  host: n8n-database-rw
+  host: main-database-rw.cloudnative-pg.svc.cluster.local
   port: 5432
   username: n8n
   database: n8n
-  existingSecret: n8n-database-app
+  existingSecret: n8n-main-database-app
 
 existingEncryptionKeySecret: n8n
 
@@ -46,7 +46,7 @@ main:
   volumes:
     - name: database-app-secret
       secret:
-        secretName: n8n-database-app
+        secretName: n8n-main-database-app
         optional: false
 
   volumeMounts:
