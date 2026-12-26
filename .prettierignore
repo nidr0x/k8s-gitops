@@ -1,2 +1,3 @@
 argocd/secret.yaml
 talos/talsecret.yaml
+kubernetes/main/apps/homeassistant/assets/everest-solar-3d-card.js
