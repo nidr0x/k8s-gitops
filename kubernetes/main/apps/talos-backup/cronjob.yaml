@@ -19,7 +19,7 @@ kind: CronJob
 metadata:
   name: talos-backup
 spec:
-  schedule: "0 */12 * * *"
+  schedule: "0 */6 * * *"
   timeZone: UTC
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 2
@@ -37,7 +37,7 @@ spec:
           restartPolicy: OnFailure
           containers:
             - name: talos-backup
-              image: ghcr.io/siderolabs/talos-backup:v0.1.0-beta.3@sha256:05c86663b251a407551dc948097e32e163a345818117eb52c573b0447bd0c7a7
+              image: ghcr.io/siderolabs/talos-backup:v0.1.0
               imagePullPolicy: IfNotPresent
               workingDir: /tmp
               command:
@@ -65,8 +65,8 @@ spec:
                   value: talos/everest/etcd
                 - name: ENABLE_COMPRESSION
                   value: "true"
-                - name: DISABLE_ENCRYPTION
-                  value: "true"
+                - name: AGE_X25519_PUBLIC_KEY
+                  value: age1pq1sfsgsfpsg37ve3t78gr2kuzea0e4n3n3sdssx82d66wkxx4wc8gqvv6jwhr9994ukg0gga4mvfnqvdhhk2gf40qzwym75j6jsypf6r6t26f2rfe5j5hmcsdek0nhpppcnqejv7qdzev3p3zf7fpucvwsjk495vgcpfs48w6m3p6nyvr9x4e55thzdty3vjs4cs7t864rka6h4drdrj2ys4ma5vjzspwh4xm9f92tjh8s0upqp8fckd8vtxyqnn00e3uns2emmqcsqqaex30s49lp83lf4kp40hmthyfq2s28p0x3mfefexfpturc6x5c3j8v57s8fd6kvamnpyc98gg6tnh5wjtmddl3sxttfld9ls44jkwgfs5wnf934dshmzs5rlhzcjfl2srdfws407sk62a9gqrt8p4ve3yvj59fawf28scflxs8230x93n0q67wxd4ktkt66n78vmzsk4c7h3ptcggnfeahwk0tzf2nh23cxdjc92pqxwn4r6qkcw0vkc5eq56xqjnke9ecywccgtt354t349pezkatyjcv3ptmsapqsnwedvprhekzkmshfnvkzpw6vw6u7jgafd3ulpmpw3vfyrw4nj9qwynp0qrsdzzh2hgvfef3yhqgzx7fl7pydh5vs3ekjweme8ulad6j6v465524930ypfhekf8wq7p0daut54yv5qkr8lmv0y7jwqw95mqux66thax58l3fv3ku7dfc5ct9xtpq96jmdgs8pd9g70ymcdtcj22jdm6m9qtfg23k2ecpy6sqyle57qp6snhaze90f9arwq3m73rzxfzpreffqzjz8zra0ztlr0su2ynrvmzcr2vf3vpyx9wzl0gq42cm3820c3mcw6kyfykdwvcytjahfaj8f3uzhdgpx3p4kl3ylhkynnc4rdhenphd83g98j9twtr2gunmeyw9ngf22tqcgqwxja45h3tazmvr9vk6cty663pttxzvpnjvvgcz02t7f4zs9fcxqzm9pj4mk2ads2q54x29jd382tknh8yt0pl7dpup7uy8k2vzcdqyvawcy86xxshgvw4t6fzvurdyp9ljyf2tsnr5d93kwdvc79drzf4cgsxz2ryk0v45paupumycx93x5pn6svnz90q0q4vfxedt8kwhx525vgwwfkfeq5e3xwzsday70rww5w7lyh9a65qyhmdtvpl8y5m809jh2y4z3pn5s49jvyscyw2qpx0stdp4eaczlnpk4h8fwefugdft6yeqk8nght4zj449kz7kvf4m25sw2mjun95hctdqfqftk46f97xxp5ncz2d99er5n0z3zsa5s3ucumqx0ylg2nusgpayzetyjenql4frcx699xaushk4hqtpgup6ue2u2fdhyrqz2w45ycnntfyzc8w8yqs44wuzrrrpxkhdkggk7qc68308rutjf8rf92sqafpzzp6z8dy4ky78xgmswfeuznqkm723ddh65kflpz746ag8hfduxrsfz4g4c8g7rvk0z66l5gtflmvrh3y4vfay26ypngpzdy7qs9cu2s9kfl3vx6c4xxd3ge2fd4m2wkscwws5g3rmx5788d494wrnu6z8wfwe27zh259kkzt60gtnjqf8xjzmkt6mn9xuhxmp7cdya0rgek8vxl7dzklpkfzsmtf5jlhrz3q3equk2y5wgk4y69uc0j3t942n56t3cxnc799ttavq62n38zprsr9s3vtkxsrmaygvv8hkvuh4hqxz8jd0uefjyyy3rde9qfvux4j7646p4fz6vhstnragnrlx935u0rp4tsarfxvptgv59mmf5qw42srzyj6zjl2we673au06pswv7ju05uq6nf7rn4lnpgfayjhtp3l9v57ggw4y42ha5r4rysf4e2k80k9cmthr0sau7mqddam3h6v8yly8254y4wxn
               resources:
                 requests:
                   cpu: 100m
