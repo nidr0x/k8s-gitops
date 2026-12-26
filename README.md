@@ -88,44 +88,77 @@ As part of my commitment to open-source communities, I offer the following publi
 ## 🏗️ Architecture
 
 ```mermaid
-flowchart LR
-    U["Users / Clients"] --> CF["Cloudflare (DNS, Tunnel, R2, Zero Trust)"]
-    GH["GitHub Repository"] --> ARGO["Argo CD"]
-    ARGO --> ROOT["App-of-apps<br/>argocd/argocd-apps.yaml"]
-    ROOT --> CHILD["Child Applications<br/>argocd/apps/"]
-    REN["Renovate + GitHub Actions"] --> GH
-    TOFU["OpenTofu<br/>tofu/"] --> CF
-    TOFU --> PVE
-    CF --> CFLT["cloudflared"]
+flowchart TB
+    classDef external fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#0c4a6e
+    classDef gitops fill:#ede9fe,stroke:#7c3aed,stroke-width:1.5px,color:#2e1065
+    classDef infra fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+    classDef platform fill:#f1f5f9,stroke:#475569,stroke-width:1.2px,color:#0f172a
+    classDef storage fill:#dcfce7,stroke:#16a34a,stroke-width:1.2px,color:#14532d
+    classDef obs fill:#fce7f3,stroke:#db2777,stroke-width:1.2px,color:#831843
+    classDef app fill:#ffffff,stroke:#64748b,stroke-width:1.2px,color:#0f172a
+
+    subgraph EDGE["External & Control Plane"]
+        U["Users & Clients"]:::external
+        CF["Cloudflare (DNS · Tunnel · Zero Trust)"]:::external
+        R2["Cloudflare R2 (Backups)"]:::external
+        DOP["Doppler (Secrets)"]:::external
+        GH["GitHub + Renovate + Actions"]:::gitops
+        TOFU["OpenTofu (tofu/)"]:::gitops
+    end
 
     subgraph INFRA["Homelab Infrastructure"]
-      PVE["Proxmox Nodes"] --> TAL["Talos Kubernetes Cluster"]
+        PVE["Proxmox VE Nodes"]:::infra
+        TAL["Talos Linux Cluster"]:::infra
+        PVE --> TAL
     end
 
-    CHILD --> TAL
-    CFLT --> GW["Gateway API + Cilium"]
-
-    subgraph PLATFORM["Core Platform Services"]
-      GW
-      CERT["cert-manager"]
-      EXTDNS["external-dns"]
-      EXTS["external-secrets"]
-      NFS["CSI Driver NFS / NAS-backed app storage"]
-      PXC["Proxmox CSI<br/>local-lvm (everest) · local-zfs (k2)"]
-      PG["CloudNativePG"]
-      MON["VictoriaMetrics + VictoriaLogs + Grafana"]
+    subgraph GITOPS["GitOps Reconciliation"]
+        ARGO["Argo CD"]:::gitops
+        ROOT["App-of-Apps (argocd/argocd-apps.yaml)"]:::gitops
+        CHILD["Child Apps (argocd/apps/)"]:::gitops
+        ARGO --> ROOT --> CHILD
     end
 
-    TAL --> PLATFORM
+    subgraph NETSEC["Networking & Security"]
+        CFLT["cloudflared"]:::platform
+        GW["Gateway API + Cilium"]:::platform
+        CERT["cert-manager + external-dns"]:::platform
+        EXTS["External Secrets + Pocket ID + Kyverno"]:::platform
+        CFLT --> GW
+    end
+
+    subgraph DATA["Storage & Databases"]
+        PG["CloudNativePG + Barman"]:::storage
+        PXC["Proxmox CSI (local-lvm / local-zfs)"]:::storage
+        NFS["CSI Driver NFS (NAS)"]:::storage
+    end
+
+    subgraph OBS["Observability"]
+        MON["VictoriaMetrics + VictoriaLogs + Grafana"]:::obs
+    end
 
     subgraph APPS["Workloads"]
-      APP1["Feedloom / Home Assistant / n8n / TeslaMate / Transmission / Wallos"]
+        APP_HOME["Home Assistant · Homebridge · TeslaMate"]:::app
+        APP_UTIL["Feedloom · n8n · Wallos"]:::app
+        APP_MEDIA["Transmission · aMule"]:::app
+        APP_DNS["TelltaleDNS · AdGuard Home · Ferrous DNS"]:::app
     end
 
-    PLATFORM --> APPS
+    U --> CF --> CFLT
+    GH --> ARGO
+    TOFU --> CF
+    TOFU --> PVE
+    DOP -.-> EXTS
+    CHILD --> TAL
+    TAL --> NETSEC
+    TAL --> DATA
+    TAL --> OBS
+    GW --> APPS
     APPS --> PG
-    MON --> TAL
-    PG --> R2["Cloudflare R2 (DB backups via Barman)"]
+    APPS --> NFS
+    APPS --> PXC
+    PG --> R2
+    MON -.-> TAL
 ```
 
 ## 🔗 External Cloud Dependencies
