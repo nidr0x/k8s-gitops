@@ -29,6 +29,24 @@ export HELM_CACHE_HOME="$helm_tmp/cache"
 export HELM_CONFIG_HOME="$helm_tmp/config"
 export HELM_DATA_HOME="$helm_tmp/data"
 
+render_helm() {
+    local out_file="$1"
+    shift
+    local attempt
+    for attempt in 1 2 3; do
+        if helm "$@" >"${out_file}.tmp"; then
+            mv "${out_file}.tmp" "$out_file"
+            return 0
+        fi
+        rm -f "${out_file}.tmp"
+        if [ "$attempt" -lt 3 ]; then
+            echo "helm template failed (attempt $attempt/3); retrying..." >&2
+            sleep $((attempt * 3))
+        fi
+    done
+    return 1
+}
+
 for f in argocd/apps/*.yaml argocd/setup/argocd.yaml; do
     [ -f "$f" ] || continue
     app="$(yq -r '.metadata.name // ""' "$f")"
@@ -61,6 +79,6 @@ for f in argocd/apps/*.yaml argocd/setup/argocd.yaml; do
             args+=(--set "$kv")
         done < <(yq -r '.spec.sources['"$i"'].helm.parameters[]? | "\(.name)=\(.value)"' "$f")
 
-        helm "${args[@]}" >"$out_dir/helm/${app}-${i}.yaml"
+        render_helm "$out_dir/helm/${app}-${i}.yaml" "${args[@]}"
     done
 done

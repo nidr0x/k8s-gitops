@@ -40,10 +40,14 @@ jobs:
 
       - name: Validate Kubernetes object syntax
         run: |
+          mkdir -p "$RUNNER_TEMP/kubeconform-cache"
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --volume "$RUNNER_TEMP/kubeconform-cache:/cache" \
             --workdir /work \
             "$KUBECONFORM_IMAGE" \
+            -cache /cache \
+            -n 2 \
             -strict \
             -summary \
             -kubernetes-version "$KUBERNETES_VERSION" \
@@ -97,10 +101,14 @@ jobs:
         # VMProbe is skipped because the CRDs-catalog schema rejects the
         # `targets.static` field that the VictoriaMetrics operator accepts.
         run: |
+          mkdir -p "$RUNNER_TEMP/kubeconform-cache"
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --volume "$RUNNER_TEMP/kubeconform-cache:/cache" \
             --workdir /work \
             "$KUBECONFORM_IMAGE" \
+            -cache /cache \
+            -n 2 \
             -strict \
             -summary \
             -ignore-missing-schemas \
@@ -112,10 +120,14 @@ jobs:
 
       - name: Validate Helm manifests
         run: |
+          mkdir -p "$RUNNER_TEMP/kubeconform-cache"
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --volume "$RUNNER_TEMP/kubeconform-cache:/cache" \
             --workdir /work \
             "$KUBECONFORM_IMAGE" \
+            -cache /cache \
+            -n 2 \
             -strict \
             -summary \
             -ignore-missing-schemas \
