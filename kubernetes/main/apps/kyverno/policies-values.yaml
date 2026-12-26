@@ -1,0 +1,11 @@
+podSecurityStandard: baseline
+validationFailureAction: Enforce
+
+# Exclude infrastructure namespaces that run host-level DaemonSets
+# (Cilium, Spegel, node-local-dns, node-problem-detector, Proxmox CSI,
+# cloudflared-quic, NFS CSI, prometheus-node-exporter, and Vector).
+vpolExclude:
+  excludeNamespaces:
+    - kube-system
+    - csi-driver-nfs
+    - kube-monitoring
