@@ -108,7 +108,7 @@ grafana:
   envFromSecrets:
     - name: victoriametricsstack-oauth2
     - name: grafana-oidc-credentials
-    - name: grafana-database-app
+    - name: grafana-main-database-app
   ingress:
     enabled: false
     hosts:
