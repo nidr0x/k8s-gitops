@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import io
+import json
 import os
 import shutil
 import subprocess
+import sys
 import tarfile
+import tempfile
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -46,9 +49,25 @@ config_dir = Path(os.environ.get("LOCALTHINGS_CONFIG_DIR", "/config"))
 custom_components_dir = config_dir / "custom_components"
 deps_dir = config_dir / "deps"
 target_dir = custom_components_dir / "localthings"
+marker_path = deps_dir / ".localthings-installed.json"
+expected_marker = {
+    "version": VERSION,
+    "dependencies": list(PYTHON_DEPENDENCIES),
+}
 
 custom_components_dir.mkdir(parents=True, exist_ok=True)
 deps_dir.mkdir(parents=True, exist_ok=True)
+
+if (target_dir / "manifest.json").is_file() and marker_path.is_file():
+    try:
+        INSTALLED_MARKER = json.loads(marker_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        INSTALLED_MARKER = None
+    if INSTALLED_MARKER == expected_marker:
+        print(
+            f"LocalThings {VERSION} and dependencies already installed; skipping download"
+        )
+        sys.exit(0)
 
 with urlopen(ARCHIVE_URL, timeout=60) as response:
     archive_data = response.read()
@@ -94,5 +113,18 @@ subprocess.run(
     ],
     check=True,
 )
+
+with tempfile.NamedTemporaryFile(
+    mode="w",
+    encoding="utf-8",
+    dir=deps_dir,
+    prefix=".localthings-installed.",
+    suffix=".tmp",
+    delete=False,
+) as tmp_file:
+    json.dump(expected_marker, tmp_file, indent=2)
+    tmp_file.write("\n")
+    tmp_path = Path(tmp_file.name)
+os.replace(tmp_path, marker_path)
 
 print(f"Installed LocalThings {VERSION} and {', '.join(PYTHON_DEPENDENCIES)}")
