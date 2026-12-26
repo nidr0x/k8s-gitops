@@ -5,3 +5,6 @@ namespace: cloudnative-pg
 resources:
   - namespace.yaml
   - barman-cloud-plugin.yaml
+  - secret.yaml
+  - main-database.yaml
+  - network-policies.yaml

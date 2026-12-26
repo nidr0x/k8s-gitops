@@ -4,3 +4,4 @@ namespace: kube-system
 resources:
   - secret.yaml
   - storageclass-k2-zfs.yaml
+  - storageclass-k8s-local.yaml
