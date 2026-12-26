@@ -28,6 +28,27 @@ spec:
       checkpoint_completion_target: "0.9"
       wal_keep_size: "256MB"
 
+  managed:
+    roles:
+      - name: homeassistant
+        ensure: present
+        login: true
+      - name: n8n
+        ensure: present
+        login: true
+      - name: teslamate
+        ensure: present
+        login: true
+      - name: feedloom
+        ensure: present
+        login: true
+      - name: grafana
+        ensure: present
+        login: true
+      - name: pocketid
+        ensure: present
+        login: true
+
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
