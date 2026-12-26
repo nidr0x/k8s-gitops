@@ -18,7 +18,7 @@ env:
   KUBECONFORM_IMAGE: ghcr.io/yannh/kubeconform:v0.6.7
   # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno-cli
   KYVERNO_CLI_IMAGE: ghcr.io/kyverno/kyverno-cli:v1.20.0
-  CRDS_CATALOG_URL: "https://raw.githubusercontent.com/datreeio/CRDs-catalog/c86448cbf1a840ca62d119259864863897c8748a/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json"
+  CRDS_CATALOG_COMMIT: c86448cbf1a840ca62d119259864863897c8748a
 
 jobs:
   argocd:
@@ -38,17 +38,31 @@ jobs:
         run: |
           echo "KUBERNETES_VERSION=$(yq -r '.kubernetesVersion' talos/topf.yaml | sed 's/^v//')" >> "$GITHUB_ENV"
 
+      - name: Download Kubernetes and CRD schemas
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/schemas/CRDs-catalog"
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/yannh/kubernetes-json-schema.git \
+            "$RUNNER_TEMP/schemas/kubernetes-json-schema"
+          git -C "$RUNNER_TEMP/schemas/kubernetes-json-schema" \
+            sparse-checkout set "v${KUBERNETES_VERSION}-standalone-strict"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "https://github.com/datreeio/CRDs-catalog/archive/${CRDS_CATALOG_COMMIT}.tar.gz" \
+            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/schemas/CRDs-catalog"
+
       - name: Validate Kubernetes object syntax
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
             --workdir /work \
             "$KUBECONFORM_IMAGE" \
             -strict \
             -summary \
             -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location default \
-            -schema-location "$CRDS_CATALOG_URL" \
+            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
             argocd/apps \
             argocd/setup/argocd.yaml \
             argocd/argocd-apps.yaml \
@@ -84,6 +98,19 @@ jobs:
         run: |
           echo "KUBERNETES_VERSION=$(yq -r '.kubernetesVersion' talos/topf.yaml | sed 's/^v//')" >> "$GITHUB_ENV"
 
+      - name: Download Kubernetes and CRD schemas
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/schemas/CRDs-catalog"
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/yannh/kubernetes-json-schema.git \
+            "$RUNNER_TEMP/schemas/kubernetes-json-schema"
+          git -C "$RUNNER_TEMP/schemas/kubernetes-json-schema" \
+            sparse-checkout set "v${KUBERNETES_VERSION}-standalone-strict"
+          curl -fsSL --retry 3 --retry-delay 2 \
+            "https://github.com/datreeio/CRDs-catalog/archive/${CRDS_CATALOG_COMMIT}.tar.gz" \
+            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/schemas/CRDs-catalog"
+
       - name: Install kustomize
         uses: ./.github/actions/install-kustomize
 
@@ -99,6 +126,7 @@ jobs:
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
             --workdir /work \
             "$KUBECONFORM_IMAGE" \
             -strict \
@@ -106,14 +134,15 @@ jobs:
             -ignore-missing-schemas \
             -skip VMProbe \
             -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location default \
-            -schema-location "$CRDS_CATALOG_URL" \
+            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
             rendered/kustomize
 
       - name: Validate Helm manifests
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
             --workdir /work \
             "$KUBECONFORM_IMAGE" \
             -strict \
@@ -121,8 +150,8 @@ jobs:
             -ignore-missing-schemas \
             -skip CustomResourceDefinition,VMProbe \
             -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location default \
-            -schema-location "$CRDS_CATALOG_URL" \
+            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
             rendered/helm
 
       - name: Apply Kyverno policies
