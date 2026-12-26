@@ -26,8 +26,8 @@ defaultDatasources:
   extra:
     - name: TeslaMate
       type: postgres
-      url: teslamate-database-rw.teslamate.svc.cluster.local
-      user: postgres
+      url: main-database-rw.cloudnative-pg.svc.cluster.local
+      user: teslamate
       secureJsonData:
         password: $__env{TESLAMATE_POSTGRESQL_PASSWORD}
       jsonData:
