@@ -5,3 +5,4 @@ resources:
   - letsencrypt-prod.yaml
   - secret.yaml
   - wildcard-certificate-crodri.yaml
+  - network-policies.yaml

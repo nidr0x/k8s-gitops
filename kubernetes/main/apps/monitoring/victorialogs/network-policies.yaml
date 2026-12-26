@@ -1,0 +1,72 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-victorialogs-internal
+spec:
+  podSelector:
+    matchLabels:
+      app: server
+      app.kubernetes.io/instance: victorialogs
+      app.kubernetes.io/name: victorialogs
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: victorialogs
+              app.kubernetes.io/name: vector
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: victoria-metrics-k8s-stack
+              app.kubernetes.io/name: grafana
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: victoria-metrics-k8s-stack
+              app.kubernetes.io/name: vmagent
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: victoria-metrics-k8s-stack
+              app.kubernetes.io/name: vmalert
+      ports:
+        - protocol: TCP
+          port: 9428
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-vmagent-scrape-vector
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: victorialogs
+      app.kubernetes.io/name: vector
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: victoria-metrics-k8s-stack
+              app.kubernetes.io/name: vmagent
+      ports:
+        - protocol: TCP
+          port: 9090
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-from-cilium-gateway-victorialogs
+spec:
+  endpointSelector:
+    matchLabels:
+      app: server
+      app.kubernetes.io/instance: victorialogs
+      app.kubernetes.io/name: victorialogs
+  ingress:
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "9428"
+              protocol: TCP
