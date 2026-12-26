@@ -5,3 +5,4 @@ resources:
   - pv.yaml
   - service.yaml
   - http-route.yaml
+  - network-policies.yaml

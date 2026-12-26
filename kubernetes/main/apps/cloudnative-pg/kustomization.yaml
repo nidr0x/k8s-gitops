@@ -5,3 +5,4 @@ namespace: cloudnative-pg
 resources:
   - namespace.yaml
   - barman-cloud-plugin.yaml
+  - network-policies.yaml
