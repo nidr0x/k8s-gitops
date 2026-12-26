@@ -64,7 +64,7 @@ spec:
                   name: teslamate
                   key: ENCRYPTION_KEY
             - name: DATABASE_USER
-              value: postgres
+              value: teslamate
             - name: DATABASE_PASS
               valueFrom:
                 secretKeyRef:
@@ -73,7 +73,7 @@ spec:
             - name: DATABASE_NAME
               value: teslamate
             - name: DATABASE_HOST
-              value: teslamate-database-rw
+              value: main-database-rw.cloudnative-pg.svc.cluster.local
             - name: DISABLE_MQTT
               value: "false"
             - name: MQTT_HOST
