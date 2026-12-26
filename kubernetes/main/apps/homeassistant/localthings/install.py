@@ -60,10 +60,10 @@ deps_dir.mkdir(parents=True, exist_ok=True)
 
 if (target_dir / "manifest.json").is_file() and marker_path.is_file():
     try:
-        installed_marker = json.loads(marker_path.read_text(encoding="utf-8"))
+        INSTALLED_MARKER = json.loads(marker_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        installed_marker = None
-    if installed_marker == expected_marker:
+        INSTALLED_MARKER = None
+    if INSTALLED_MARKER == expected_marker:
         print(
             f"LocalThings {VERSION} and dependencies already installed; skipping download"
         )

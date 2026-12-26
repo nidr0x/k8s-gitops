@@ -117,7 +117,7 @@ spec:
               args:
                 - sync
                 - /config
-                - crypt:
+                - "crypt:"
                 - --transfers=4
                 - --checkers=8
                 - --exclude=home-assistant.log*
