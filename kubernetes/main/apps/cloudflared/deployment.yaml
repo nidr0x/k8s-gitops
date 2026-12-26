@@ -21,6 +21,7 @@ spec:
         app: cloudflared
         alerts.nidr0x.win/enabled: "true"
     spec:
+      automountServiceAccountToken: false
       dnsConfig:
         options:
           - name: ndots

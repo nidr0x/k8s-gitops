@@ -25,6 +25,9 @@ spec:
     - repoURL: https://kyverno.github.io/kyverno/
       targetRevision: 3.10.0
       chart: kyverno-policies
+      helm:
+        valueFiles:
+          - $nidr0x-k8s-gitops/kubernetes/main/apps/kyverno/policies-values.yaml
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
