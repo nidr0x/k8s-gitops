@@ -98,7 +98,7 @@ spec:
             - name: HOMEASSISTANT_RECORDER_DB_URL
               valueFrom:
                 secretKeyRef:
-                  name: homeassistant-database-app
+                  name: homeassistant-main-database-app
                   key: uri
           volumeMounts:
             - name: homeassistant-config
@@ -141,7 +141,7 @@ spec:
             - name: HOMEASSISTANT_RECORDER_DB_URL
               valueFrom:
                 secretKeyRef:
-                  name: homeassistant-database-app
+                  name: homeassistant-main-database-app
                   key: uri
       containers:
         - name: homeassistant
@@ -158,7 +158,7 @@ spec:
             - name: HOMEASSISTANT_RECORDER_DB_URL
               valueFrom:
                 secretKeyRef:
-                  name: homeassistant-database-app
+                  name: homeassistant-main-database-app
                   key: uri
           resources:
             requests:
