@@ -4,7 +4,13 @@ name: OpenTofu validation
 on: # yamllint disable-line rule:truthy
   push:
     branches: [master]
+    paths:
+      - tofu/**
+      - .github/workflows/tofu-validate.yaml
   pull_request:
+    paths:
+      - tofu/**
+      - .github/workflows/tofu-validate.yaml
   workflow_dispatch:
 
 permissions: {}
@@ -42,6 +48,19 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Configure OpenTofu plugin cache
+        run: |
+          cache_dir="$RUNNER_TEMP/tofu-plugin-cache"
+          mkdir -p "$cache_dir"
+          echo "TF_PLUGIN_CACHE_DIR=$cache_dir" >> "$GITHUB_ENV"
+
+      - name: Restore OpenTofu plugin cache
+        id: cache-tofu
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tofu-plugin-cache
+          key: tofu-plugins-${{ runner.os }}-${{ matrix.module }}-${{ hashFiles(format('tofu/{0}/.terraform.lock.hcl', matrix.module)) }}
+
       - name: Set up OpenTofu
         uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
         with:
@@ -72,3 +91,10 @@ jobs:
             --severity HIGH,CRITICAL \
             --exit-code 0 \
             "tofu/${{ matrix.module }}"
+
+      - name: Save OpenTofu plugin cache on master
+        if: github.ref == 'refs/heads/master' && steps.cache-tofu.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/tofu-plugin-cache
+          key: ${{ steps.cache-tofu.outputs.cache-primary-key }}

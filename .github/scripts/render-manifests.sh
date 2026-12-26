@@ -14,39 +14,37 @@ mkdir -p "$out_dir/kustomize" "$out_dir/helm"
 
 cd "$repo_root"
 
+detect_jobs() {
+    if [ -n "${RENDER_JOBS:-}" ]; then
+        printf '%s\n' "$RENDER_JOBS"
+    elif command -v nproc >/dev/null 2>&1; then
+        nproc
+    elif command -v sysctl >/dev/null 2>&1; then
+        sysctl -n hw.ncpu
+    else
+        printf '4\n'
+    fi
+}
+
+jobs="$(detect_jobs)"
 KUBERNETES_VERSION="$(yq -r '.kubernetesVersion' talos/topf.yaml | sed 's/^v//')"
 
+export OUT_DIR="$out_dir"
+# shellcheck disable=SC2016
 git ls-files 'kubernetes/**/kustomization.yaml' 'argocd/route/kustomization.yaml' |
     xargs -n1 dirname |
     sort |
-    while IFS= read -r dir; do
-        kustomize build "$dir" >"$out_dir/kustomize/${dir//\//_}.yaml"
-    done
+    xargs -P "$jobs" -I{} bash -euo pipefail -c '
+        dir="$1"
+        kustomize build "$dir" >"$OUT_DIR/kustomize/${dir//\//_}.yaml"
+    ' _ {}
 
 helm_tmp="$(mktemp -d)"
 trap 'rm -rf "$helm_tmp"' EXIT
-export HELM_CACHE_HOME="$helm_tmp/cache"
-export HELM_CONFIG_HOME="$helm_tmp/config"
-export HELM_DATA_HOME="$helm_tmp/data"
+helm_cache_root="${HELM_CACHE_HOME:-$helm_tmp/cache}"
+mkdir -p "$helm_cache_root" "$helm_tmp/jobs"
 
-render_helm() {
-    local out_file="$1"
-    shift
-    local attempt
-    for attempt in 1 2 3; do
-        if helm "$@" >"${out_file}.tmp"; then
-            mv "${out_file}.tmp" "$out_file"
-            return 0
-        fi
-        rm -f "${out_file}.tmp"
-        if [ "$attempt" -lt 3 ]; then
-            echo "helm template failed (attempt $attempt/3); retrying..." >&2
-            sleep $((attempt * 3))
-        fi
-    done
-    return 1
-}
-
+job_idx=0
 for f in argocd/apps/*.yaml argocd/setup/argocd.yaml; do
     [ -f "$f" ] || continue
     app="$(yq -r '.metadata.name // ""' "$f")"
@@ -79,6 +77,46 @@ for f in argocd/apps/*.yaml argocd/setup/argocd.yaml; do
             args+=(--set "$kv")
         done < <(yq -r '.spec.sources['"$i"'].helm.parameters[]? | "\(.name)=\(.value)"' "$f")
 
-        render_helm "$out_dir/helm/${app}-${i}.yaml" "${args[@]}"
+        chart_id="${app}-${i}"
+        job_file="$helm_tmp/jobs/$(printf '%04d' "$job_idx").job"
+        printf '%s\0' "$chart_id" "${args[@]}" >"$job_file"
+        job_idx=$((job_idx + 1))
     done
 done
+
+if [ "$job_idx" -gt 0 ]; then
+    export HELM_CACHE_ROOT="$helm_cache_root"
+    export HELM_TMP_ROOT="$helm_tmp"
+    # shellcheck disable=SC2016
+    find "$helm_tmp/jobs" -name '*.job' -print0 |
+        sort -z |
+        xargs -0 -P "$jobs" -I{} bash -euo pipefail -c '
+            job_file="$1"
+            args=()
+            while IFS= read -r -d "" item; do
+                args+=("$item")
+            done <"$job_file"
+            chart_id="${args[0]}"
+            helm_args=("${args[@]:1}")
+            out_file="$OUT_DIR/helm/${chart_id}.yaml"
+            # Isolate cache/config/data per chart so parallel renders never race
+            # while still reusing cached chart archives across CI runs.
+            export HELM_CACHE_HOME="$HELM_CACHE_ROOT/charts/$chart_id"
+            export HELM_CONFIG_HOME="$HELM_TMP_ROOT/config/$chart_id"
+            export HELM_DATA_HOME="$HELM_TMP_ROOT/data/$chart_id"
+            mkdir -p "$HELM_CACHE_HOME" "$HELM_CONFIG_HOME" "$HELM_DATA_HOME"
+
+            for attempt in 1 2 3; do
+                if helm "${helm_args[@]}" >"${out_file}.tmp"; then
+                    mv "${out_file}.tmp" "$out_file"
+                    exit 0
+                fi
+                rm -f "${out_file}.tmp"
+                if [ "$attempt" -lt 3 ]; then
+                    echo "helm template $chart_id failed (attempt $attempt/3); retrying..." >&2
+                    sleep $((attempt * 3))
+                fi
+            done
+            exit 1
+        ' _ {}
+fi
