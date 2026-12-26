@@ -19,3 +19,4 @@ resources:
   - vmpodscrape-cnpg.yaml
   - vmprobe-monitoring.yaml
   - vmrule-infra.yaml
+  - network-policies.yaml
