@@ -43,7 +43,7 @@ spec:
             - name: DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
-                  name: pocket-id-database-app
+                  name: pocket-id-main-database-app
                   key: uri
             - name: ENCRYPTION_KEY
               valueFrom:
