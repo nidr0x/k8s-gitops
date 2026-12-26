@@ -47,7 +47,8 @@ spec:
               cp /config/theme-source/everest.yaml /config/themes/everest.yaml &&
               cp /config/visionos-source/visionos.yaml /config/themes/visionos.yaml &&
               cp /config/visionos-source/liquid-glass.yaml /config/themes/liquid-glass.yaml &&
-              cp /config/visionos-source/visionos_default.yaml /config/packages/visionos_default.yaml
+              cp /config/visionos-source/visionos_default.yaml /config/packages/visionos_default.yaml &&
+              cp /config/solar-3d-source/* /config/www/
           securityContext:
             privileged: false
             allowPrivilegeEscalation: false
@@ -59,6 +60,8 @@ spec:
               subPath: everest.yaml
             - name: homeassistant-visionos-theme
               mountPath: /config/visionos-source
+            - name: homeassistant-solar-3d-assets
+              mountPath: /config/solar-3d-source
         - name: install-localthings
           image: homeassistant/home-assistant:2026.12
           imagePullPolicy: IfNotPresent
@@ -232,6 +235,9 @@ spec:
         - name: homeassistant-tesla-no-cable
           configMap:
             name: homeassistant-tesla-no-cable
+        - name: homeassistant-solar-3d-assets
+          configMap:
+            name: homeassistant-solar-3d-assets
         - name: homeassistant-energy-package
           secret:
             secretName: homeassistant-private-packages
