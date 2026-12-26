@@ -178,12 +178,12 @@ While most of my infrastructure and workloads are self-hosted, I rely on a few c
 
 - [ ] Move data-center workloads to VLAN 3 while keeping infrastructure management and Corosync on Trusted.
 - [ ] Expand observability coverage with service-specific dashboards and alerts.
-- [ ] Simplify the Argo CD bootstrap and sync/drift configuration.
 - [ ] Extend NetworkPolicy coverage to remaining workloads and validate required traffic paths.
 
 <details>
 <summary>Completed milestones</summary>
 
+- [x] Simplify the Argo CD bootstrap and sync/drift configuration.
 - [x] Establish the VictoriaMetrics, VictoriaLogs, and Grafana observability stack with dashboards and alerts.
 - [x] Converge Argo CD application management on this repository's app-of-apps.
 - [x] Define and deploy baseline app-scoped NetworkPolicies.
