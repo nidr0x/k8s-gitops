@@ -79,6 +79,11 @@ envoy:
       keepCapNetBindService: true
       envoy: [NET_ADMIN, PERFMON, BPF]
 
+encryption:
+  enabled: true
+  type: wireguard
+  nodeEncryption: true
+
 authentication:
   enabled: false
 
