@@ -1,0 +1,143 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: homeassistant-config-backup
+  namespace: homeassistant
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: doppler-workloads
+  target:
+    name: homeassistant-config-backup
+    creationPolicy: Owner
+  data:
+    - secretKey: R2_ACCESS_KEY_ID
+      remoteRef:
+        key: HOMEASSISTANT_BACKUP_R2_ACCESS_KEY_ID
+    - secretKey: R2_SECRET_ACCESS_KEY
+      remoteRef:
+        key: HOMEASSISTANT_BACKUP_R2_SECRET_ACCESS_KEY
+    - secretKey: CRYPT_PASSWORD
+      remoteRef:
+        key: HOMEASSISTANT_BACKUP_CRYPT_PASSWORD
+    - secretKey: CRYPT_PASSWORD2
+      remoteRef:
+        key: HOMEASSISTANT_BACKUP_CRYPT_PASSWORD2
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: homeassistant-config-backup
+  namespace: homeassistant
+spec:
+  schedule: "30 2 * * *"
+  timeZone: UTC
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          automountServiceAccountToken: false
+          dnsConfig:
+            options:
+              - name: ndots
+                value: "2"
+          restartPolicy: OnFailure
+          securityContext:
+            fsGroup: 988
+            fsGroupChangePolicy: OnRootMismatch
+          containers:
+            - name: rclone
+              image: rclone/rclone:1.70.3
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                runAsUser: 1000
+                runAsGroup: 988
+                runAsNonRoot: true
+                readOnlyRootFilesystem: true
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+                seccompProfile:
+                  type: RuntimeDefault
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  memory: 512Mi
+              env:
+                - name: HOME
+                  value: /tmp
+                - name: XDG_CACHE_HOME
+                  value: /tmp
+                - name: RCLONE_CONFIG_R2_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_R2_PROVIDER
+                  value: Cloudflare
+                - name: RCLONE_CONFIG_R2_ENDPOINT
+                  value: https://de6356c843cfe00a0c3ff3b669892ca9.r2.cloudflarestorage.com
+                - name: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: homeassistant-config-backup
+                      key: R2_ACCESS_KEY_ID
+                - name: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: homeassistant-config-backup
+                      key: R2_SECRET_ACCESS_KEY
+                - name: RCLONE_CONFIG_R2_ACL
+                  value: private
+                - name: RCLONE_CONFIG_R2_NO_CHECK_BUCKET
+                  value: "true"
+                - name: RCLONE_CONFIG_CRYPT_TYPE
+                  value: crypt
+                - name: RCLONE_CONFIG_CRYPT_REMOTE
+                  value: r2:nidr0x-homelab-backups/homeassistant/config
+                - name: RCLONE_CONFIG_CRYPT_FILENAME_ENCRYPTION
+                  value: standard
+                - name: RCLONE_CONFIG_CRYPT_DIRECTORY_NAME_ENCRYPTION
+                  value: "true"
+                - name: RCLONE_CONFIG_CRYPT_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: homeassistant-config-backup
+                      key: CRYPT_PASSWORD
+                - name: RCLONE_CONFIG_CRYPT_PASSWORD2
+                  valueFrom:
+                    secretKeyRef:
+                      name: homeassistant-config-backup
+                      key: CRYPT_PASSWORD2
+              args:
+                - sync
+                - /config
+                - "crypt:"
+                - --transfers=4
+                - --checkers=8
+                - --exclude=home-assistant.log*
+                - --exclude=*.db-wal
+                - --exclude=*.db-shm
+                - --exclude=deps/**
+                - --exclude=tts/**
+                - --exclude=__pycache__/**
+                - --exclude=*.pyc
+                - --exclude=.cloud/**
+                - --stats-one-line
+              volumeMounts:
+                - name: homeassistant-config
+                  mountPath: /config
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: homeassistant-config
+              persistentVolumeClaim:
+                claimName: homeassistant-config-pvc
+            - name: tmp
+              emptyDir: {}
