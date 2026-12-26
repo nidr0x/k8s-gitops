@@ -13,6 +13,10 @@ concurrency:
   group: tofu-validate-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.62.1
+
 jobs:
   validate:
     name: Validate ${{ matrix.module }}
@@ -57,3 +61,14 @@ jobs:
 
       - name: Lint configuration
         run: tflint
+
+      - name: Scan OpenTofu module with Trivy
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --workdir /work \
+            "$TRIVY_IMAGE" \
+            config \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            "tofu/${{ matrix.module }}"
