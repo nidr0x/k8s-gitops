@@ -18,6 +18,8 @@ env:
   KUBECONFORM_IMAGE: ghcr.io/yannh/kubeconform:v0.6.7
   # renovate: datasource=docker depName=ghcr.io/kyverno/kyverno-cli
   KYVERNO_CLI_IMAGE: ghcr.io/kyverno/kyverno-cli:v1.20.0
+  # renovate: datasource=docker depName=ghcr.io/aquasecurity/trivy
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.62.1
   CRDS_CATALOG_COMMIT: c86448cbf1a840ca62d119259864863897c8748a
 
 jobs:
@@ -163,3 +165,14 @@ jobs:
             apply rendered-policies.yaml \
             --resource rendered \
             --detailed-results
+
+      - name: Scan Kustomize manifests with Trivy
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/work:ro" \
+            --workdir /work \
+            "$TRIVY_IMAGE" \
+            config \
+            --severity HIGH,CRITICAL \
+            --exit-code 0 \
+            rendered/kustomize
