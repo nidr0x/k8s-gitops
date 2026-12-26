@@ -41,6 +41,10 @@ spec:
           podSelector:
             matchLabels:
               cnpg.io/podRole: instance
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/instance: cloudnative-pg
+              app.kubernetes.io/name: cloudnative-pg
       ports:
         - protocol: TCP
           port: 9090
