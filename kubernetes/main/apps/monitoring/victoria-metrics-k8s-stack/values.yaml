@@ -98,7 +98,14 @@ grafana:
       watchMethod: LIST
     dashboards:
       enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
       searchNamespace: ALL
+      watchMethod: LIST
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: false
+        allowUiUpdates: false
   resources:
     requests:
       cpu: 50m
@@ -161,54 +168,50 @@ grafana:
   dashboards:
     tesla:
       battery-health:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/battery-health.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/battery-health.json
       charge-level:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/charge-level.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/charge-level.json
       charges:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/charges.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/charges.json
       charging-stats:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/charging-stats.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/charging-stats.json
       database-info:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/database-info.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/database-info.json
       drive-stats:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/drive-stats.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/drive-stats.json
       drives:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/drives.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/drives.json
       efficiency:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/efficiency.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/efficiency.json
       locations:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/locations.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/locations.json
       mileage:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/mileage.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/mileage.json
       overview:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/overview.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/overview.json
       projected-range:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/projected-range.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/projected-range.json
       states:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/states.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/states.json
       statistics:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/statistics.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/statistics.json
       timeline:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/timeline.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/timeline.json
       trip:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/trip.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/trip.json
       updates:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/updates.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/updates.json
       vampire-drain:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/vampire-drain.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/vampire-drain.json
       visited:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/visited.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/visited.json
       charge-details:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/internal/charge-details.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/internal/charge-details.json
       drive-details:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/internal/drive-details.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/internal/drive-details.json
       home:
-        url: https://raw.githubusercontent.com/teslamate-org/teslamate/master/grafana/dashboards/internal/home.json
+        url: https://raw.githubusercontent.com/teslamate-org/teslamate/3e5b28d94c02f20ca983dbad2ca646eb56616b56/grafana/dashboards/internal/home.json
     k8s:
-      victoria-metrics-cluster:
-        gnetId: 11176
-        revision: 38
-        datasource: VictoriaMetrics
       victoria-metrics-single:
         gnetId: 10229
         revision: 7
@@ -218,33 +221,25 @@ grafana:
         revision: 7
         datasource: VictoriaMetrics
       victoria-metrics-vmalert:
-        url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/master/dashboards/vmalert.json
-        datasource: VictoriaMetrics
-      kubernetes:
-        gnetId: 14205
-        revision: 1
-        datasource: VictoriaMetrics
-      coredns:
-        gnetId: 13602
-        revision: 1
+        url: https://raw.githubusercontent.com/VictoriaMetrics/VictoriaMetrics/dc941f10a3c03c11f20aad378fb9d73b340ee0a9/dashboards/vmalert.json
         datasource: VictoriaMetrics
       k8s-views-global:
-        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-global.json
+        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-global.json
         datasource: VictoriaMetrics
       k8s-views-namespaces:
-        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-namespaces.json
+        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-namespaces.json
         datasource: VictoriaMetrics
       k8s-views-nodes:
-        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-nodes.json
+        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-nodes.json
         datasource: VictoriaMetrics
       k8s-views-pods:
-        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-views-pods.json
+        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-views-pods.json
         datasource: VictoriaMetrics
       k8s-system-api-server:
-        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-api-server.json
+        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-system-api-server.json
         datasource: VictoriaMetrics
       k8s-system-coredns:
-        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/master/dashboards/k8s-system-coredns.json
+        url: https://raw.githubusercontent.com/dotdc/grafana-dashboards-kubernetes/5c2a8ab1296a86aa2dbb3b3bd0f06283894aed14/dashboards/k8s-system-coredns.json
         datasource: VictoriaMetrics
   grafana.ini:
     database:
@@ -350,7 +345,7 @@ defaultRules:
 vmsingle:
   enabled: true
   spec:
-    retentionPeriod: "14d"
+    retentionPeriod: "30d"
     extraArgs:
       dedup.minScrapeInterval: "1m"
     resources:
@@ -363,7 +358,7 @@ vmsingle:
       storageClassName: "proxmox-k2-zfs"
       resources:
         requests:
-          storage: 10Gi
+          storage: 20Gi
   ingress:
     enabled: false
 
@@ -441,6 +436,7 @@ kube-state-metrics:
   metricLabelsAllowlist:
     - pods=[alerts.nidr0x.win/enabled,app,app.kubernetes.io/name]
     - deployments=[alerts.nidr0x.win/enabled,app,app.kubernetes.io/name]
+    - statefulsets=[alerts.nidr0x.win/enabled,app,app.kubernetes.io/name]
   # CNPG plugin backups need their Backup resources monitored directly.
   customResourceState:
     enabled: true
@@ -514,14 +510,11 @@ kubeApiserver:
   enabled: true
 
 kubeControllerManager:
-  enabled: false
+  enabled: true
 
 kubeEtcd:
   enabled: true
   endpoints:
-    - 192.168.1.90
-    - 192.168.1.91
-    - 192.168.1.92
     - 192.168.5.90
     - 192.168.5.91
     - 192.168.5.92
@@ -536,7 +529,7 @@ kubeEtcd:
           scheme: http
 
 kubeScheduler:
-  enabled: false
+  enabled: true
 
-defaultDashboardsEnabled: true
-experimentalDashboardsEnabled: true
+defaultDashboardsEnabled: false
+experimentalDashboardsEnabled: false

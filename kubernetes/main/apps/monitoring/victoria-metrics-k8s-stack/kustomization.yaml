@@ -8,9 +8,11 @@ resources:
   - opensre-rbac.yaml
   - opensre-alertmanager-config.yaml
   - vmrule-controlplane-storage.yaml
+  - vmrule-capacity-platform.yaml
   - vmservicescrape.yaml
   - vmrule-homelab-apps.yaml
   - vmpodscrape-argocd.yaml
+  - vmpodscrape-platform.yaml
   - vmrule-argocd.yaml
   - vmrule-cert-manager.yaml
   - vmrule-logs.yaml
@@ -19,3 +21,64 @@ resources:
   - vmprobe-monitoring.yaml
   - vmrule-infra.yaml
   - network-policies.yaml
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+configMapGenerator:
+  - name: grafana-dashboard-everest-overview
+    files:
+      - dashboards/everest-homelab-overview.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Overview"
+  - name: grafana-dashboard-cnpg-backups
+    files:
+      - dashboards/cnpg-backups-health.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Databases"
+  - name: grafana-dashboard-dns-stack
+    files:
+      - dashboards/dns-stack.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Networking & DNS"
+  - name: grafana-dashboard-public-cloudflared
+    files:
+      - dashboards/public-endpoints-cloudflared.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Networking & DNS"
+  - name: grafana-dashboard-cilium-envoy-hubble
+    files:
+      - dashboards/cilium-envoy-network.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Networking & DNS"
+  - name: grafana-dashboard-platform-gitops-certs
+    files:
+      - dashboards/platform-gitops-certs.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Platform"
+  - name: grafana-dashboard-victorialogs-vector
+    files:
+      - dashboards/victorialogs-vector.json
+    options:
+      labels:
+        grafana_dashboard: "1"
+      annotations:
+        grafana_folder: "Observability"

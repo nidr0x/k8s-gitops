@@ -228,6 +228,33 @@ spec:
           labels:
             severity: critical
             scope: homelab-apps
+        - alert: HomelabStatefulSetNoReadyPods
+          record: ""
+          annotations:
+            description: StatefulSet {{ if $labels.label_app_kubernetes_io_name }}{{ $labels.label_app_kubernetes_io_name }}{{ else }}{{ $labels.statefulset }}{{ end }} in namespace {{ $labels.namespace }} has no ready pods for longer than 10 minutes.
+            summary: Homelab StatefulSet has no ready pods.
+          expr: |
+            (
+              max by (namespace, statefulset, cluster) (
+                kube_statefulset_replicas{job="kube-state-metrics"} > 0
+              )
+              * on (namespace, statefulset, cluster)
+                group_left(label_app, label_app_kubernetes_io_name)
+              max by (namespace, statefulset, cluster, label_app, label_app_kubernetes_io_name) (
+                kube_statefulset_labels{
+                  job="kube-state-metrics",
+                  label_alerts_nidr0x_win_enabled="true"
+                }
+              )
+            )
+            unless on (namespace, statefulset, cluster)
+            max by (namespace, statefulset, cluster) (
+              kube_statefulset_status_replicas_ready{job="kube-state-metrics"} > 0
+            )
+          for: 10m
+          labels:
+            severity: critical
+            scope: homelab-apps
         - alert: HomelabAppCrashLooping
           record: ""
           annotations:
