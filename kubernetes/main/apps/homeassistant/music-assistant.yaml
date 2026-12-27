@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: music-assistant
+  labels:
+    app: music-assistant
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: music-assistant
+  template:
+    metadata:
+      labels:
+        app: music-assistant
+    spec:
+      # AirPlay, Google Cast, and DLNA discovery rely on LAN mDNS/multicast.
+      hostNetwork: true
+      dnsPolicy: ClusterFirstWithHostNet
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 988
+        fsGroupChangePolicy: "OnRootMismatch"
+      containers:
+        - name: music-assistant
+          # renovate: datasource=docker depName=ghcr.io/music-assistant/server
+          image: ghcr.io/music-assistant/server:stable
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: "Europe/Madrid"
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          ports:
+            - name: http
+              containerPort: 8095
+              protocol: TCP
+            - name: stream
+              containerPort: 8097
+              protocol: TCP
+          volumeMounts:
+            - name: homeassistant-config
+              mountPath: /data
+              subPath: music-assistant
+          startupProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 5
+      volumes:
+        - name: homeassistant-config
+          persistentVolumeClaim:
+            claimName: homeassistant-config-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: music-assistant
+  labels:
+    app: music-assistant
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8095
+      protocol: TCP
+      targetPort: http
+    - name: stream
+      port: 8097
+      protocol: TCP
+      targetPort: stream
+  selector:
+    app: music-assistant
