@@ -22,5 +22,5 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: wallos
-          port: 80
+        - name: wallos-oauth2-proxy
+          port: 4180
