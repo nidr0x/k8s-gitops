@@ -4,7 +4,21 @@ name: Kubernetes validation
 on: # yamllint disable-line rule:truthy
   push:
     branches: [master]
+    paths:
+      - kubernetes/**
+      - argocd/**
+      - talos/topf.yaml
+      - .github/workflows/kubernetes-validate.yaml
+      - .github/actions/install-kustomize/**
+      - .github/scripts/render-manifests.sh
   pull_request:
+    paths:
+      - kubernetes/**
+      - argocd/**
+      - talos/topf.yaml
+      - .github/workflows/kubernetes-validate.yaml
+      - .github/actions/install-kustomize/**
+      - .github/scripts/render-manifests.sh
   workflow_dispatch:
 
 permissions: {}
@@ -23,8 +37,8 @@ env:
   CRDS_CATALOG_COMMIT: c86448cbf1a840ca62d119259864863897c8748a
 
 jobs:
-  argocd:
-    name: Validate Argo CD manifests
+  manifests:
+    name: Validate manifests and policies
     runs-on: ubuntu-latest
 
     permissions:
@@ -36,11 +50,20 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Resolve Kubernetes version
+      - name: Resolve Kubernetes version and cache paths
         run: |
           echo "KUBERNETES_VERSION=$(yq -r '.kubernetesVersion' talos/topf.yaml | sed 's/^v//')" >> "$GITHUB_ENV"
+          echo "HELM_CACHE_HOME=$RUNNER_TEMP/helm-cache" >> "$GITHUB_ENV"
+
+      - name: Restore Kubernetes and CRD schemas cache
+        id: cache-schemas
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/schemas
+          key: k8s-schemas-${{ runner.os }}-${{ env.KUBERNETES_VERSION }}-${{ env.CRDS_CATALOG_COMMIT }}
 
       - name: Download Kubernetes and CRD schemas
+        if: steps.cache-schemas.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/schemas/CRDs-catalog"
@@ -53,7 +76,19 @@ jobs:
             "https://github.com/datreeio/CRDs-catalog/archive/${CRDS_CATALOG_COMMIT}.tar.gz" \
             | tar -xz --strip-components=1 -C "$RUNNER_TEMP/schemas/CRDs-catalog"
 
-      - name: Validate Kubernetes object syntax
+      - name: Restore Helm chart cache
+        id: cache-helm
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/helm-cache
+          key: helm-cache-${{ runner.os }}-${{ hashFiles('argocd/apps/*.yaml', 'argocd/setup/argocd.yaml') }}
+          restore-keys: |
+            helm-cache-${{ runner.os }}-
+
+      - name: Install kustomize
+        uses: ./.github/actions/install-kustomize
+
+      - name: Validate Argo CD manifests
         run: |
           docker run --rm \
             --volume "$GITHUB_WORKSPACE:/work:ro" \
@@ -83,96 +118,120 @@ jobs:
             exit 1
           fi
 
-  manifests:
-    name: Validate manifests and policies
-    runs-on: ubuntu-latest
-
-    permissions:
-      contents: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Resolve Kubernetes version
-        run: |
-          echo "KUBERNETES_VERSION=$(yq -r '.kubernetesVersion' talos/topf.yaml | sed 's/^v//')" >> "$GITHUB_ENV"
-
-      - name: Download Kubernetes and CRD schemas
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/schemas/CRDs-catalog"
-          git clone --depth 1 --filter=blob:none --sparse \
-            https://github.com/yannh/kubernetes-json-schema.git \
-            "$RUNNER_TEMP/schemas/kubernetes-json-schema"
-          git -C "$RUNNER_TEMP/schemas/kubernetes-json-schema" \
-            sparse-checkout set "v${KUBERNETES_VERSION}-standalone-strict"
-          curl -fsSL --retry 3 --retry-delay 2 \
-            "https://github.com/datreeio/CRDs-catalog/archive/${CRDS_CATALOG_COMMIT}.tar.gz" \
-            | tar -xz --strip-components=1 -C "$RUNNER_TEMP/schemas/CRDs-catalog"
-
-      - name: Install kustomize
-        uses: ./.github/actions/install-kustomize
-
       - name: Render manifests and policies
         run: |
           set -euo pipefail
           .github/scripts/render-manifests.sh . rendered
           kustomize build kubernetes/main/apps/kyverno > rendered-policies.yaml
 
-      - name: Validate Kustomize manifests
+      - name: Validate manifests, policies, and security in parallel
         # VMProbe is skipped because the CRDs-catalog schema rejects the
         # `targets.static` field that the VictoriaMetrics operator accepts.
         run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
-            --workdir /work \
-            "$KUBECONFORM_IMAGE" \
-            -strict \
-            -summary \
-            -ignore-missing-schemas \
-            -skip VMProbe \
-            -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
-            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
-            rendered/kustomize
+          set -euo pipefail
+          log_dir="$RUNNER_TEMP/k8s-validate-logs"
+          mkdir -p "$log_dir"
 
-      - name: Validate Helm manifests
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
-            --workdir /work \
-            "$KUBECONFORM_IMAGE" \
-            -strict \
-            -summary \
-            -ignore-missing-schemas \
-            -skip CustomResourceDefinition,VMProbe \
-            -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
-            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
-            rendered/helm
+          names=()
+          pids=()
 
-      - name: Apply Kyverno policies
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --workdir /work \
-            "$KYVERNO_CLI_IMAGE" \
-            apply rendered-policies.yaml \
-            --resource rendered \
-            --detailed-results
+          run_check() {
+            local name="$1"
+            shift
+            names+=("$name")
+            "$@" >"$log_dir/$name.log" 2>&1 &
+            pids+=("$!")
+          }
 
-      - name: Scan Kustomize manifests with Trivy
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --workdir /work \
-            "$TRIVY_IMAGE" \
-            config \
-            --severity HIGH,CRITICAL \
-            --exit-code 0 \
-            rendered/kustomize
+          # shellcheck disable=SC2329
+          validate_kustomize() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
+              --workdir /work \
+              "$KUBECONFORM_IMAGE" \
+              -strict \
+              -summary \
+              -ignore-missing-schemas \
+              -skip VMProbe \
+              -kubernetes-version "$KUBERNETES_VERSION" \
+              -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+              -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
+              rendered/kustomize
+          }
+
+          # shellcheck disable=SC2329
+          validate_helm() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
+              --workdir /work \
+              "$KUBECONFORM_IMAGE" \
+              -strict \
+              -summary \
+              -ignore-missing-schemas \
+              -skip CustomResourceDefinition,VMProbe \
+              -kubernetes-version "$KUBERNETES_VERSION" \
+              -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+              -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
+              rendered/helm
+          }
+
+          # shellcheck disable=SC2329
+          apply_kyverno() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --workdir /work \
+              "$KYVERNO_CLI_IMAGE" \
+              apply rendered-policies.yaml \
+              --resource rendered \
+              --detailed-results
+          }
+
+          # shellcheck disable=SC2329
+          scan_trivy() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --workdir /work \
+              "$TRIVY_IMAGE" \
+              config \
+              --severity HIGH,CRITICAL \
+              --exit-code 0 \
+              rendered/kustomize
+          }
+
+          run_check "kubeconform-kustomize" validate_kustomize
+          run_check "kubeconform-helm" validate_helm
+          run_check "kyverno" apply_kyverno
+          run_check "trivy" scan_trivy
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            name="${names[$i]}"
+            rc=0
+            wait "${pids[$i]}" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::PASS: $name"
+            else
+              echo "::group::FAIL: $name (exit $rc)"
+              failed=1
+            fi
+            cat "$log_dir/$name.log"
+            echo "::endgroup::"
+          done
+
+          exit "$failed"
+
+      - name: Save Kubernetes and CRD schemas cache on master
+        if: github.ref == 'refs/heads/master' && steps.cache-schemas.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/schemas
+          key: ${{ steps.cache-schemas.outputs.cache-primary-key }}
+
+      - name: Save Helm chart cache on master
+        if: github.ref == 'refs/heads/master' && steps.cache-helm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/helm-cache
+          key: ${{ steps.cache-helm.outputs.cache-primary-key }}

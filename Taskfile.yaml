@@ -14,6 +14,9 @@ includes:
   pre-commit:
     taskfile: .taskfiles/pre-commit
     dir: .taskfiles/pre-commit
+  ci:
+    taskfile: .taskfiles/ci
+    dir: .taskfiles/ci
   talos:
     taskfile: .taskfiles/talos
     dir: .taskfiles/talos

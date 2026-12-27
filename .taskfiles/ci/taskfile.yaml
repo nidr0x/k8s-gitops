@@ -1,0 +1,133 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  default:
+    desc: Run local checks matching required CI workflows
+    dir: "{{.ROOT_DIR}}"
+    silent: true
+    cmds:
+      - |
+        set -euo pipefail
+        failed=0
+        skipped=()
+
+        run_step() {
+          local label="$1"
+          shift
+          echo "==> $label"
+          if "$@"; then
+            echo "    PASS: $label"
+          else
+            echo "    FAIL: $label" >&2
+            failed=1
+          fi
+        }
+
+        if command -v yamllint >/dev/null 2>&1; then
+          run_step "yamllint" yamllint .
+        else
+          skipped+=("yamllint")
+        fi
+
+        if command -v ruff >/dev/null 2>&1; then
+          run_step "ruff" ruff check --target-version py310 .
+        elif command -v uvx >/dev/null 2>&1; then
+          run_step "ruff" uvx ruff check --target-version py310 .
+        else
+          skipped+=("ruff")
+        fi
+
+        if command -v black >/dev/null 2>&1; then
+          run_step "black" black --check .
+        elif command -v uvx >/dev/null 2>&1; then
+          run_step "black" uvx black --check .
+        else
+          skipped+=("black")
+        fi
+
+        if command -v shellcheck >/dev/null 2>&1; then
+          run_step "shellcheck" bash -euo pipefail -c '
+            sh_files=$(git ls-files "*.sh")
+            if [ -n "$sh_files" ]; then
+              printf "%s\n" "$sh_files" | xargs shellcheck
+            fi
+          '
+        else
+          skipped+=("shellcheck")
+        fi
+
+        if command -v actionlint >/dev/null 2>&1; then
+          run_step "actionlint" actionlint
+        else
+          skipped+=("actionlint")
+        fi
+
+        if command -v python3 >/dev/null 2>&1; then
+          run_step "check-unencrypted-secrets" bash -euo pipefail -c '
+            git ls-files "*.yaml" "*.yml" \
+              | grep -v "^kubernetes/main/apps/cloudnative-pg/barman-cloud-plugin\.yaml$" \
+              | xargs python3 .pre-commit-hooks/check-unencrypted-secrets.py
+          '
+          run_step "check-ha-private-packages" bash -euo pipefail -c '
+            files=$(git ls-files "kubernetes/main/apps/homeassistant/*.yaml" "kubernetes/main/apps/homeassistant/**/*.yaml")
+            if [ -n "$files" ]; then
+              printf "%s\n" "$files" | xargs python3 .pre-commit-hooks/check-ha-private-packages.py
+            fi
+          '
+          run_step "opensre-unittest" python3 -m unittest opensre.test_alertmanager_poller
+        else
+          skipped+=("python3")
+        fi
+
+        run_step "argocd-source-of-truth" bash -euo pipefail -c '
+          if grep -R -n --include="*.yaml" \
+            "repoURL: https://github.com/nidr0x/homelab" \
+            argocd/apps argocd/setup argocd/argocd-*.yaml; then
+            echo "Argo CD applications must use k8s-gitops as their source repository." >&2
+            exit 1
+          fi
+        '
+
+        if command -v kustomize >/dev/null 2>&1; then
+          run_step "kustomize-build" bash -euo pipefail -c '
+            out="$(mktemp -d)"
+            trap "rm -rf \"$out\"" EXIT
+            jobs="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
+            git ls-files "kubernetes/**/kustomization.yaml" "argocd/route/kustomization.yaml" \
+              | xargs -n1 dirname \
+              | sort \
+              | xargs -P "$jobs" -I{} bash -euo pipefail -c "kustomize build \"\$1\" >\"$out/\${1//\\//_}.yaml\"" _ {}
+          '
+        else
+          skipped+=("kustomize")
+        fi
+
+        if command -v tofu >/dev/null 2>&1; then
+          run_step "tofu-fmt" tofu fmt -check -recursive -diff tofu
+          for mod in tofu/*; do
+            [ -d "$mod" ] || continue
+            if [ -d "$mod/.terraform/providers" ]; then
+              run_step "tofu-validate:$mod" bash -euo pipefail -c '
+                tofu -chdir="$1" validate
+              ' _ "$mod"
+            else
+              skipped+=("tofu-validate:$mod (run tofu -chdir=$mod init -backend=false)")
+            fi
+          done
+        else
+          skipped+=("tofu")
+        fi
+
+        if [ "${#skipped[@]}" -gt 0 ]; then
+          echo "Skipped (missing locally): ${skipped[*]}"
+        fi
+
+        exit "$failed"
+
+  metrics:
+    desc: Print GitHub Actions p50/p95 timings and budgets
+    dir: "{{.ROOT_DIR}}"
+    cmds:
+      - python3 .github/scripts/ci-metrics.py {{.CLI_ARGS}}
