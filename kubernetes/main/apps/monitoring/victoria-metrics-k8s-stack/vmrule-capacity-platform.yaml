@@ -1,0 +1,123 @@
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: capacity-platform
+spec:
+  groups:
+    - name: storage-capacity
+      rules:
+        - alert: PVCAlmostFull
+          expr: |
+            (
+              kubelet_volume_stats_available_bytes
+              /
+              clamp_min(kubelet_volume_stats_capacity_bytes, 1)
+            ) < 0.15
+          for: 15m
+          labels:
+            severity: warning
+            scope: storage
+          annotations:
+            summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is almost full.
+            description: PersistentVolumeClaim {{ $labels.persistentvolumeclaim }} in namespace {{ $labels.namespace }} has less than 15% free space ({{ $value | humanizePercentage }}).
+        - alert: PVCWillFillIn4Days
+          expr: |
+            (
+              kubelet_volume_stats_available_bytes
+              /
+              clamp_min(kubelet_volume_stats_capacity_bytes, 1)
+            ) < 0.25
+            and
+            predict_linear(kubelet_volume_stats_available_bytes[6h], 4 * 24 * 3600) < 0
+          for: 30m
+          labels:
+            severity: warning
+            scope: storage
+          annotations:
+            summary: PVC {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} is projected to fill within 4 days.
+            description: Based on the last 6 hours of consumption, PersistentVolumeClaim {{ $labels.persistentvolumeclaim }} in namespace {{ $labels.namespace }} is projected to run out of space within 4 days.
+    - name: etcd-health
+      rules:
+        - alert: EtcdHighFsyncLatency
+          expr: |
+            histogram_quantile(
+              0.99,
+              sum by (instance, le) (rate(etcd_disk_wal_fsync_duration_seconds_bucket[5m]))
+            ) > 0.025
+          for: 10m
+          labels:
+            severity: warning
+            scope: controlplane
+          annotations:
+            summary: etcd WAL fsync latency is high on {{ $labels.instance }}.
+            description: 99th percentile WAL fsync duration on {{ $labels.instance }} has been above 25ms for 10 minutes ({{ $value | humanizeDuration }}).
+        - alert: EtcdFrequentLeaderChanges
+          expr: |
+            changes(etcd_server_leader_changes_seen_total[15m]) > 2
+          for: 5m
+          labels:
+            severity: critical
+            scope: controlplane
+          annotations:
+            summary: etcd is experiencing frequent leader changes.
+            description: etcd member {{ $labels.instance }} has observed {{ $value }} leader changes in the last 15 minutes.
+    - name: platform-degradation
+      rules:
+        - alert: ExternalSecretsSyncErrors
+          expr: |
+            sum by (namespace, name) (rate(externalsecret_sync_calls_error[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+            scope: platform
+          annotations:
+            summary: ExternalSecret {{ $labels.namespace }}/{{ $labels.name }} is failing to sync.
+            description: ExternalSecret {{ $labels.name }} in namespace {{ $labels.namespace }} has recorded sync errors for at least 10 minutes.
+        - alert: ExternalDNSRegistryErrors
+          expr: |
+            sum(rate(external_dns_registry_errors_total[5m])) > 0
+          for: 10m
+          labels:
+            severity: warning
+            scope: platform
+          annotations:
+            summary: external-dns is experiencing registry errors.
+            description: external-dns has reported DNS provider registry errors for at least 10 minutes.
+        - alert: CiliumBPFMapPressureHigh
+          expr: |
+            max by (node, map_name) (cilium_bpf_map_pressure) > 0.8
+          for: 10m
+          labels:
+            severity: warning
+            scope: networking
+          annotations:
+            summary: Cilium BPF map {{ $labels.map_name }} is under high pressure.
+            description: BPF map {{ $labels.map_name }} on node {{ $labels.node }} has been above 80% capacity for at least 10 minutes ({{ $value | humanizePercentage }}).
+        - alert: CiliumEnvoy5xxRateHigh
+          expr: |
+            (
+              sum(rate(envoy_http_downstream_rq_xx{envoy_response_code_class="5"}[5m]))
+              /
+              clamp_min(sum(rate(envoy_http_downstream_rq_total[5m])), 0.1)
+            ) > 0.05
+            and
+            sum(rate(envoy_http_downstream_rq_xx{envoy_response_code_class="5"}[5m])) > 0.1
+          for: 10m
+          labels:
+            severity: warning
+            scope: networking
+          annotations:
+            summary: Cilium Envoy Gateway 5xx error rate is high.
+            description: More than 5% of downstream HTTP requests handled by Cilium Envoy returned 5xx responses for at least 10 minutes.
+    - name: alertmanager-meta
+      rules:
+        - alert: AlertmanagerWebhookDeliveryFailed
+          expr: |
+            sum(increase(alertmanager_notifications_failed_total{integration="webhook"}[10m])) > 0
+          for: 5m
+          labels:
+            severity: critical
+            scope: observability
+          annotations:
+            summary: Alertmanager webhook delivery is failing.
+            description: Alertmanager failed to deliver webhook notifications in the last 10 minutes; OpenSRE may not be receiving alerts.

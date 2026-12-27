@@ -124,6 +124,59 @@ jobs:
           .github/scripts/render-manifests.sh . rendered
           kustomize build kubernetes/main/apps/kyverno > rendered-policies.yaml
 
+      - name: Validate monitoring manifests and dashboards
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          root = pathlib.Path("kubernetes/main/apps/monitoring/victoria-metrics-k8s-stack")
+          kustomization = (root / "kustomization.yaml").read_text(encoding="utf-8")
+
+          patterns = ("vmrule-*.yaml", "vmpodscrape-*.yaml", "vmservicescrape*.yaml", "vmprobe-*.yaml")
+          missing = []
+          for pattern in patterns:
+              for path in sorted(root.glob(pattern)):
+                  if path.name not in kustomization:
+                      missing.append(path.name)
+          if missing:
+              print("Orphaned monitoring manifests not in kustomization.yaml:", ", ".join(missing))
+              sys.exit(1)
+
+          dash_dir = root / "dashboards"
+          dashboards = sorted(dash_dir.glob("*.json"))
+          if not dashboards:
+              print("No dashboards found under", dash_dir)
+              sys.exit(1)
+
+          for path in dashboards:
+              size = path.stat().st_size
+              if size >= 500 * 1024:
+                  print(f"Dashboard exceeds 500KB limit: {path.name} ({size} bytes)")
+                  sys.exit(1)
+              data = json.loads(path.read_text(encoding="utf-8"))
+              panels = data.get("panels", [])
+              ids = [p["id"] for p in panels]
+              if len(ids) != len(set(ids)):
+                  print(f"Duplicate panel IDs in {path.name}")
+                  sys.exit(1)
+              cells = {}
+              for panel in panels:
+                  gp = panel["gridPos"]
+                  pid = panel["id"]
+                  if gp["x"] < 0 or gp["x"] + gp["w"] > 24:
+                      print(f"Panel {pid} out of 24-col bounds in {path.name}: {gp}")
+                      sys.exit(1)
+                  for x in range(gp["x"], gp["x"] + gp["w"]):
+                      for y in range(gp["y"], gp["y"] + gp["h"]):
+                          if (x, y) in cells:
+                              print(f"Overlap at ({x},{y}) in {path.name}: panels {cells[(x, y)]} and {pid}")
+                              sys.exit(1)
+                          cells[(x, y)] = pid
+              print(f"OK {path.name}: {len(ids)} panels, {size} bytes")
+          PY
+
       - name: Validate manifests, policies, and security in parallel
         # VMProbe is skipped because the CRDs-catalog schema rejects the
         # `targets.static` field that the VictoriaMetrics operator accepts.

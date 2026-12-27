@@ -27,6 +27,8 @@ externalIPs:
 operator:
   replicas: 3
   rollOutPods: true
+  prometheus:
+    enabled: true
   topologySpreadConstraints:
     - maxSkew: 1
       topologyKey: kubernetes.io/hostname
@@ -66,6 +68,16 @@ hubble:
     enabled: true
   ui:
     enabled: true
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - port-distribution
+      - icmp
+      - httpV2
+    enableOpenMetrics: true
 
 prometheus:
   enabled: true
