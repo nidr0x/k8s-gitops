@@ -23,7 +23,6 @@ configMapGenerator:
       - everest-solar-3d-night.webp=assets/everest-solar-3d-night.webp
 resources:
   - namespace.yaml
-  - database.yaml
   - secret.yaml
   - private-packages.yaml
   - backup-cronjob.yaml
