@@ -65,7 +65,7 @@ spec:
           volumeMounts:
             - name: emberd-data
               mountPath: /data
-            - name: transmission
+            - name: emberd-downloads
               mountPath: /downloads
               subPath: downloads
           startupProbe:
@@ -90,6 +90,6 @@ spec:
         - name: emberd-data
           persistentVolumeClaim:
             claimName: emberd-data
-        - name: transmission
+        - name: emberd-downloads
           persistentVolumeClaim:
-            claimName: transmission
+            claimName: emberd-downloads

@@ -2,6 +2,8 @@ apiVersion: v1
 kind: PersistentVolume
 metadata:
   name: emberd-data
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
 spec:
   capacity:
     storage: 2Gi
@@ -10,13 +12,36 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: nfs
   mountOptions:
-    - nfsvers=3
-    - nolock
+    - nfsvers=4.1
     - tcp
   csi:
     driver: nfs.csi.k8s.io
     readOnly: false
     volumeHandle: emberd-data
     volumeAttributes:
-      server: 192.168.1.10
-      share: /volume/d73ade95-0807-4799-aa9b-ad45cbc0d598/.srv/.unifi-drive/homelab/.data/emberd
+      server: 192.168.5.10
+      share: /homelab/.data/emberd
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: emberd-downloads-nfs4
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  capacity:
+    storage: 300Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nfs
+  mountOptions:
+    - nfsvers=4.1
+    - tcp
+  csi:
+    driver: nfs.csi.k8s.io
+    readOnly: false
+    volumeHandle: emberd-downloads-nfs4
+    volumeAttributes:
+      server: 192.168.5.10
+      share: /homelab/transmission
