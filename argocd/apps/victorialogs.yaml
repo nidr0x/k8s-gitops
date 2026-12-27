@@ -22,7 +22,7 @@ spec:
       helm:
         parameters:
           - name: server.persistentVolume.storageClassName
-            value: nfs
+            value: proxmox-k2-zfs
         valueFiles:
           - $nidr0x-k8s-gitops/kubernetes/main/apps/monitoring/victorialogs/values.yaml
   syncPolicy:
