@@ -102,9 +102,11 @@ grafana:
       labelValue: "1"
       searchNamespace: ALL
       watchMethod: LIST
+      folder: /tmp/dashboards
       folderAnnotation: grafana_folder
+      skipReload: true
       provider:
-        foldersFromFilesStructure: false
+        foldersFromFilesStructure: true
         allowUiUpdates: false
   resources:
     requests:
@@ -358,7 +360,7 @@ vmsingle:
       storageClassName: "proxmox-k2-zfs"
       resources:
         requests:
-          storage: 20Gi
+          storage: 10Gi
   ingress:
     enabled: false
 
@@ -511,6 +513,14 @@ kubeApiserver:
 
 kubeControllerManager:
   enabled: true
+  vmScrape:
+    spec:
+      endpoints:
+        - port: http-metrics
+          scheme: https
+          bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          tlsConfig:
+            insecureSkipVerify: true
 
 kubeEtcd:
   enabled: true
@@ -530,6 +540,14 @@ kubeEtcd:
 
 kubeScheduler:
   enabled: true
+  vmScrape:
+    spec:
+      endpoints:
+        - port: http-metrics
+          scheme: https
+          bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          tlsConfig:
+            insecureSkipVerify: true
 
 defaultDashboardsEnabled: false
 experimentalDashboardsEnabled: false
