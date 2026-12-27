@@ -21,6 +21,7 @@ spec:
         alerts.nidr0x.win/enabled: "true"
     spec:
       terminationGracePeriodSeconds: 60
+      automountServiceAccountToken: false
       dnsConfig:
         options:
           - name: ndots
@@ -28,14 +29,20 @@ spec:
       securityContext:
         fsGroup: 988
         fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: emberd
-          image: ghcr.io/untaimed18/emberd:latest
-          imagePullPolicy: Always
+          image: ghcr.io/untaimed18/emberd:1.9.2
+          imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1001
             runAsGroup: 988
             runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
           resources:
             requests:
               cpu: 50m
