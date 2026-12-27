@@ -3,6 +3,13 @@ name: Kubernetes rendered diff
 
 on: # yamllint disable-line rule:truthy
   pull_request:
+    paths:
+      - kubernetes/**
+      - argocd/**
+      - talos/topf.yaml
+      - .github/workflows/kubernetes-diff.yaml
+      - .github/actions/install-kustomize/**
+      - .github/scripts/render-manifests.sh
 
 permissions: {}
 
@@ -33,15 +40,40 @@ jobs:
           ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
 
+      - name: Restore Helm chart cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/helm-cache
+          key: helm-cache-${{ runner.os }}-${{ hashFiles('head/argocd/apps/*.yaml', 'head/argocd/setup/argocd.yaml') }}
+          restore-keys: |
+            helm-cache-${{ runner.os }}-
+
       - name: Install kustomize
         uses: ./head/.github/actions/install-kustomize
 
-      - name: Render head and base manifests
+      - name: Render head and base manifests in parallel
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/rendered/head" "$RUNNER_TEMP/rendered/base"
-          head/.github/scripts/render-manifests.sh head "$RUNNER_TEMP/rendered/head"
-          head/.github/scripts/render-manifests.sh base "$RUNNER_TEMP/rendered/base"
+          mkdir -p "$RUNNER_TEMP/helm-cache" "$RUNNER_TEMP/helm-cache-base"
+          cp -a "$RUNNER_TEMP/helm-cache/." "$RUNNER_TEMP/helm-cache-base/"
+
+          HELM_CACHE_HOME="$RUNNER_TEMP/helm-cache" \
+            head/.github/scripts/render-manifests.sh head "$RUNNER_TEMP/rendered/head" &
+          pid_head=$!
+
+          HELM_CACHE_HOME="$RUNNER_TEMP/helm-cache-base" \
+            head/.github/scripts/render-manifests.sh base "$RUNNER_TEMP/rendered/base" &
+          pid_base=$!
+
+          rc_head=0
+          rc_base=0
+          wait "$pid_head" || rc_head=$?
+          wait "$pid_base" || rc_base=$?
+          if [ "$rc_head" -ne 0 ] || [ "$rc_base" -ne 0 ]; then
+            echo "Render failed (head=$rc_head, base=$rc_base)" >&2
+            exit 1
+          fi
 
       - name: Build diff comment
         run: |

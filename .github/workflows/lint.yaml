@@ -5,11 +5,22 @@ on: # yamllint disable-line rule:truthy
   push:
     branches: [master]
   pull_request:
+
 permissions: {}
 
 concurrency:
   group: lint-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
+
+env:
+  # renovate: datasource=github-releases depName=rhysd/actionlint
+  ACTIONLINT_VERSION: v1.7.12
+  # renovate: datasource=pypi depName=yamllint
+  YAMLLINT_VERSION: 1.38.0
+  # renovate: datasource=pypi depName=ruff
+  RUFF_VERSION: 0.17.8
+  # renovate: datasource=pypi depName=black
+  BLACK_VERSION: 26.12.0
 
 jobs:
   build:
@@ -18,49 +29,133 @@ jobs:
 
     permissions:
       contents: read
-      pull-requests: write
-      statuses: write
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.15"
+          enable-cache: false
 
-      - name: Super-linter
-        uses: super-linter/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_BIOME_FORMAT: false
-          VALIDATE_BIOME_LINT: false
-          VALIDATE_CHECKOV: false
-          VALIDATE_EDITORCONFIG: false
-          VALIDATE_GITHUB_ACTIONS_ZIZMOR: false
-          VALIDATE_GITLEAKS: false
-          VALIDATE_GO_RELEASER: false
-          VALIDATE_JSCPD: false
-          VALIDATE_KUBERNETES_KUBECONFORM: false
-          VALIDATE_MARKDOWN: false
-          VALIDATE_TRIVY: false
-          VALIDATE_SPELL_CODESPELL: false
-          # Black is the canonical Python formatter in this repository.
-          VALIDATE_PYTHON_RUFF_FORMAT: false
+      - name: Configure tool cache paths
+        run: |
+          echo "UV_CACHE_DIR=$RUNNER_TEMP/uv-cache" >> "$GITHUB_ENV"
+          echo "ACTIONLINT_BIN_DIR=$RUNNER_TEMP/actionlint-$ACTIONLINT_VERSION" >> "$GITHUB_ENV"
 
-      - name: Check Kubernetes Secrets use SOPS
-        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+      - name: Restore lint tool cache
+        id: cache-tools
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          extra_args: check-unencrypted-secrets --all-files
+          path: |
+            ${{ runner.temp }}/uv-cache
+            ${{ runner.temp }}/actionlint-${{ env.ACTIONLINT_VERSION }}
+          key: lint-tools-${{ runner.os }}-actionlint-${{ env.ACTIONLINT_VERSION }}-yamllint-${{ env.YAMLLINT_VERSION }}-ruff-${{ env.RUFF_VERSION }}-black-${{ env.BLACK_VERSION }}
 
-      - name: Check Home Assistant private package regressions
-        uses: pre-commit/action@2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd # v3.0.1
+      - name: Install actionlint
+        run: |
+          set -euo pipefail
+          if [ -x "$ACTIONLINT_BIN_DIR/actionlint" ]; then
+            exit 0
+          fi
+          mkdir -p "$ACTIONLINT_BIN_DIR"
+          ver="${ACTIONLINT_VERSION#v}"
+          tarball="actionlint_${ver}_linux_amd64.tar.gz"
+          checksums="actionlint_${ver}_checksums.txt"
+          base_url="https://github.com/rhysd/actionlint/releases/download/${ACTIONLINT_VERSION}"
+          curl -fsSL -o "$RUNNER_TEMP/$tarball" "${base_url}/${tarball}"
+          curl -fsSL -o "$RUNNER_TEMP/$checksums" "${base_url}/${checksums}"
+          (
+            cd "$RUNNER_TEMP"
+            grep "  ${tarball}$" "$checksums" | sha256sum -c -
+          )
+          tar -xz -C "$ACTIONLINT_BIN_DIR" -f "$RUNNER_TEMP/$tarball" actionlint
+          rm -f "$RUNNER_TEMP/$tarball" "$RUNNER_TEMP/$checksums"
+
+      - name: Run lint, policy, and unit checks in parallel
+        run: |
+          set -euo pipefail
+          log_dir="$RUNNER_TEMP/lint-logs"
+          mkdir -p "$log_dir"
+
+          names=()
+          pids=()
+
+          run_check() {
+            local name="$1"
+            shift
+            names+=("$name")
+            "$@" >"$log_dir/$name.log" 2>&1 &
+            pids+=("$!")
+          }
+
+          # shellcheck disable=SC2329
+          run_shellcheck() {
+            local -a sh_files
+            mapfile -t sh_files < <(git ls-files '*.sh')
+            if [ "${#sh_files[@]}" -gt 0 ]; then
+              shellcheck "${sh_files[@]}"
+            fi
+          }
+
+          # shellcheck disable=SC2329
+          run_unencrypted_secrets() {
+            local -a yaml_files
+            mapfile -t yaml_files < <(
+              git ls-files '*.yaml' '*.yml' |
+                grep -v '^kubernetes/main/apps/cloudnative-pg/barman-cloud-plugin\.yaml$'
+            )
+            if [ "${#yaml_files[@]}" -gt 0 ]; then
+              python3 .pre-commit-hooks/check-unencrypted-secrets.py "${yaml_files[@]}"
+            fi
+          }
+
+          # shellcheck disable=SC2329
+          run_ha_private_packages() {
+            local -a ha_files
+            mapfile -t ha_files < <(
+              git ls-files 'kubernetes/main/apps/homeassistant/*.yaml' \
+                'kubernetes/main/apps/homeassistant/**/*.yaml'
+            )
+            if [ "${#ha_files[@]}" -gt 0 ]; then
+              python3 .pre-commit-hooks/check-ha-private-packages.py "${ha_files[@]}"
+            fi
+          }
+
+          run_check "yamllint" uvx "yamllint==${YAMLLINT_VERSION}" .
+          run_check "ruff" uvx "ruff==${RUFF_VERSION}" check --target-version py310 .
+          run_check "black" uvx "black==${BLACK_VERSION}" --check .
+          run_check "shellcheck" run_shellcheck
+          run_check "actionlint" "$ACTIONLINT_BIN_DIR/actionlint"
+          run_check "check-unencrypted-secrets" run_unencrypted_secrets
+          run_check "check-ha-private-packages" run_ha_private_packages
+          run_check "opensre-unittest" python3 -m unittest opensre.test_alertmanager_poller
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            name="${names[$i]}"
+            rc=0
+            wait "${pids[$i]}" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::PASS: $name"
+            else
+              echo "::group::FAIL: $name (exit $rc)"
+              failed=1
+            fi
+            cat "$log_dir/$name.log"
+            echo "::endgroup::"
+          done
+
+          exit "$failed"
+
+      - name: Save lint tool cache on master
+        if: github.ref == 'refs/heads/master' && steps.cache-tools.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          extra_args: check-ha-private-packages --all-files
-
-      - name: Test OpenSRE Alertmanager poller
-        run: python -m unittest opensre.test_alertmanager_poller
+          path: |
+            ${{ runner.temp }}/uv-cache
+            ${{ runner.temp }}/actionlint-${{ env.ACTIONLINT_VERSION }}
+          key: ${{ steps.cache-tools.outputs.cache-primary-key }}
