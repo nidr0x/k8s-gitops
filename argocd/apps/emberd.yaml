@@ -4,7 +4,7 @@ metadata:
   name: emberd
 spec:
   destination:
-    namespace: transmission
+    namespace: emberd
     server: https://kubernetes.default.svc
   project: everest
   source:
