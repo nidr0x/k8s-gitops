@@ -163,9 +163,9 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 512Mi
+              memory: 768Mi
             limits:
-              memory: 1536Mi
+              memory: 2Gi
           ports:
             - name: http
               protocol: TCP
