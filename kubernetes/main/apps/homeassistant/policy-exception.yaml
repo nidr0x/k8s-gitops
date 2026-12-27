@@ -19,4 +19,6 @@ spec:
         object.metadata.name == 'homeassistant' ||
         object.metadata.name.startsWith('homeassistant-') ||
         object.metadata.name == 'matter-server' ||
-        object.metadata.name.startsWith('matter-server-')
+        object.metadata.name.startsWith('matter-server-') ||
+        object.metadata.name == 'music-assistant' ||
+        object.metadata.name.startsWith('music-assistant-')
