@@ -22,11 +22,11 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: default
       server: https://kubernetes.default.svc
+    - namespace: ferrous-dns
+      server: https://kubernetes.default.svc
     - namespace: gateway
       server: https://kubernetes.default.svc
     - namespace: homeassistant
-      server: https://kubernetes.default.svc
-    - namespace: homebridge
       server: https://kubernetes.default.svc
     - namespace: kube-monitoring
       server: https://kubernetes.default.svc
@@ -36,7 +36,7 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: kyverno
       server: https://kubernetes.default.svc
-    - namespace: miniflux
+    - namespace: feedloom
       server: https://kubernetes.default.svc
     - namespace: n8n
       server: https://kubernetes.default.svc
