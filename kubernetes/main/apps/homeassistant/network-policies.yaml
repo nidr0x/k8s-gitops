@@ -91,3 +91,23 @@ spec:
         - ports:
             - port: "8123"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-music-assistant-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app: music-assistant
+  ingress:
+    - fromEntities:
+        - host
+        - remote-node
+        - ingress
+      toPorts:
+        - ports:
+            - port: "8095"
+              protocol: TCP
+            - port: "8097"
+              protocol: TCP

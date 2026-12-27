@@ -30,6 +30,7 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - matter-server.yaml
+  - music-assistant.yaml
   - http-route.yaml
   - network-policies.yaml
   - policy-exception.yaml
