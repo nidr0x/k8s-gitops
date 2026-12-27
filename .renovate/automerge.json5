@@ -20,5 +20,14 @@
       matchUpdateTypes: ["minor", "patch", "pin", "digest"],
       minimumReleaseAge: "1 minute",
     },
+    {
+      description: "Auto-merge CI lint tools",
+      matchPackageNames: ["rhysd/actionlint", "yamllint", "ruff", "black"],
+      automerge: true,
+      automergeType: "pr",
+      platformAutomerge: false,
+      matchUpdateTypes: ["minor", "patch"],
+      minimumReleaseAge: "3 days",
+    },
   ],
 }

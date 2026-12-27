@@ -6,6 +6,12 @@
       groupName: "github-actions",
     },
     {
+      description: "CI lint tools",
+      matchPackageNames: ["rhysd/actionlint", "yamllint", "ruff", "black"],
+      groupName: "ci-lint-tools",
+      schedule: ["before 6am on the first day of the month"],
+    },
+    {
       description: "TelltaleDNS (chart and image together)",
       matchPackageNames: ["/^ghcr\\.io\\/paimonsoror\\//"],
       groupName: "telltale",
