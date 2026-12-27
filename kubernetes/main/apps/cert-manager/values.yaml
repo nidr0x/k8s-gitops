@@ -7,7 +7,6 @@ crds:
 
 resources:
   limits:
-    cpu: 100m
     memory: 128Mi
   requests:
     cpu: 10m
@@ -24,7 +23,6 @@ webhook:
 cainjector:
   resources:
     limits:
-      cpu: 100m
       memory: 128Mi
     requests:
       cpu: 10m
