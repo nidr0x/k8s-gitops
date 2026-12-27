@@ -1,0 +1,30 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: cloudflare-access-users
+  namespace: pocket-id
+spec:
+  friendlyName: Cloudflare Access Users
+  users:
+    usernames:
+      - nidr0x
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: cloudflare-access
+  namespace: pocket-id
+spec:
+  name: Cloudflare Access
+  clientID: cloudflare-access
+  pkceEnabled: true
+  launchUrl: https://nidr0x.cloudflareaccess.com
+  callbackUrls:
+    - https://nidr0x.cloudflareaccess.com/cdn-cgi/access/callback
+  allowedUserGroups:
+    - name: cloudflare-access-users
+  secret:
+    name: cloudflare-access-oidc-credentials
+    keys:
+      clientID: client_id
+      clientSecret: client_secret
