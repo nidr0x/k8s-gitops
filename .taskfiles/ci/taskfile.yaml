@@ -31,6 +31,22 @@ tasks:
           skipped+=("yamllint")
         fi
 
+        if command -v ruff >/dev/null 2>&1; then
+          run_step "ruff" ruff check --target-version py310 .
+        elif command -v uvx >/dev/null 2>&1; then
+          run_step "ruff" uvx ruff check --target-version py310 .
+        else
+          skipped+=("ruff")
+        fi
+
+        if command -v black >/dev/null 2>&1; then
+          run_step "black" black --check .
+        elif command -v uvx >/dev/null 2>&1; then
+          run_step "black" uvx black --check .
+        else
+          skipped+=("black")
+        fi
+
         if command -v shellcheck >/dev/null 2>&1; then
           run_step "shellcheck" bash -euo pipefail -c '
             sh_files=$(git ls-files "*.sh")

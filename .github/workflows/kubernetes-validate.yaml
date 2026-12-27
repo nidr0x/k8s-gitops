@@ -124,60 +124,103 @@ jobs:
           .github/scripts/render-manifests.sh . rendered
           kustomize build kubernetes/main/apps/kyverno > rendered-policies.yaml
 
-      - name: Validate Kustomize manifests
+      - name: Validate manifests, policies, and security in parallel
         # VMProbe is skipped because the CRDs-catalog schema rejects the
         # `targets.static` field that the VictoriaMetrics operator accepts.
         run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
-            --workdir /work \
-            "$KUBECONFORM_IMAGE" \
-            -strict \
-            -summary \
-            -ignore-missing-schemas \
-            -skip VMProbe \
-            -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
-            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
-            rendered/kustomize
+          set -euo pipefail
+          log_dir="$RUNNER_TEMP/k8s-validate-logs"
+          mkdir -p "$log_dir"
 
-      - name: Validate Helm manifests
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
-            --workdir /work \
-            "$KUBECONFORM_IMAGE" \
-            -strict \
-            -summary \
-            -ignore-missing-schemas \
-            -skip CustomResourceDefinition,VMProbe \
-            -kubernetes-version "$KUBERNETES_VERSION" \
-            -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
-            -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
-            rendered/helm
+          names=()
+          pids=()
 
-      - name: Apply Kyverno policies
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --workdir /work \
-            "$KYVERNO_CLI_IMAGE" \
-            apply rendered-policies.yaml \
-            --resource rendered \
-            --detailed-results
+          run_check() {
+            local name="$1"
+            shift
+            names+=("$name")
+            "$@" >"$log_dir/$name.log" 2>&1 &
+            pids+=("$!")
+          }
 
-      - name: Scan Kustomize manifests with Trivy
-        run: |
-          docker run --rm \
-            --volume "$GITHUB_WORKSPACE:/work:ro" \
-            --workdir /work \
-            "$TRIVY_IMAGE" \
-            config \
-            --severity HIGH,CRITICAL \
-            --exit-code 0 \
-            rendered/kustomize
+          # shellcheck disable=SC2329
+          validate_kustomize() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
+              --workdir /work \
+              "$KUBECONFORM_IMAGE" \
+              -strict \
+              -summary \
+              -ignore-missing-schemas \
+              -skip VMProbe \
+              -kubernetes-version "$KUBERNETES_VERSION" \
+              -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+              -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
+              rendered/kustomize
+          }
+
+          # shellcheck disable=SC2329
+          validate_helm() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --volume "$RUNNER_TEMP/schemas:/schemas:ro" \
+              --workdir /work \
+              "$KUBECONFORM_IMAGE" \
+              -strict \
+              -summary \
+              -ignore-missing-schemas \
+              -skip CustomResourceDefinition,VMProbe \
+              -kubernetes-version "$KUBERNETES_VERSION" \
+              -schema-location '/schemas/kubernetes-json-schema/{{ .NormalizedKubernetesVersion }}-standalone{{ .StrictSuffix }}/{{ .ResourceKind }}{{ .KindSuffix }}.json' \
+              -schema-location '/schemas/CRDs-catalog/{{ .Group }}/{{ .ResourceKind }}_{{ .ResourceAPIVersion }}.json' \
+              rendered/helm
+          }
+
+          # shellcheck disable=SC2329
+          apply_kyverno() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --workdir /work \
+              "$KYVERNO_CLI_IMAGE" \
+              apply rendered-policies.yaml \
+              --resource rendered \
+              --detailed-results
+          }
+
+          # shellcheck disable=SC2329
+          scan_trivy() {
+            docker run --rm \
+              --volume "$GITHUB_WORKSPACE:/work:ro" \
+              --workdir /work \
+              "$TRIVY_IMAGE" \
+              config \
+              --severity HIGH,CRITICAL \
+              --exit-code 0 \
+              rendered/kustomize
+          }
+
+          run_check "kubeconform-kustomize" validate_kustomize
+          run_check "kubeconform-helm" validate_helm
+          run_check "kyverno" apply_kyverno
+          run_check "trivy" scan_trivy
+
+          failed=0
+          for i in "${!pids[@]}"; do
+            name="${names[$i]}"
+            rc=0
+            wait "${pids[$i]}" || rc=$?
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::PASS: $name"
+            else
+              echo "::group::FAIL: $name (exit $rc)"
+              failed=1
+            fi
+            cat "$log_dir/$name.log"
+            echo "::endgroup::"
+          done
+
+          exit "$failed"
 
       - name: Save Kubernetes and CRD schemas cache on master
         if: github.ref == 'refs/heads/master' && steps.cache-schemas.outputs.cache-hit != 'true'
