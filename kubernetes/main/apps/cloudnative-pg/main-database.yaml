@@ -27,6 +27,10 @@ spec:
       checkpoint_timeout: "15min"
       checkpoint_completion_target: "0.9"
       wal_keep_size: "256MB"
+      random_page_cost: "1.1"
+      effective_io_concurrency: "200"
+      effective_cache_size: "1GB"
+      wal_compression: "lz4"
 
   managed:
     roles:
