@@ -1,0 +1,12 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: network-optimizer
+  namespace: network-optimizer
+spec:
+  name: Network Optimizer
+  clientID: 7f8f7945-a850-4573-981d-2932f359634b
+  pkceEnabled: true
+  launchUrl: https://optimizer.crodri.com
+  callbackUrls:
+    - https://optimizer.crodri.com/oauth2/callback
