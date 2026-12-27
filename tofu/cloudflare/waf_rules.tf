@@ -70,13 +70,6 @@ resource "cloudflare_ruleset" "crodri_com_firewall_custom" {
 
   rules = [
     {
-      ref         = "keep_pocket_id_setup_internal"
-      description = "Keep Pocket ID first-admin creation on the internal gateway"
-      enabled     = true
-      expression  = "http.host eq \"id.crodri.com\" and http.request.method eq \"POST\" and http.request.uri.path eq \"/api/signup/setup\""
-      action      = "block"
-    },
-    {
       ref         = "block_common_probing_paths"
       description = "Block common vulnerability and secret probing paths"
       enabled     = true
@@ -85,10 +78,24 @@ resource "cloudflare_ruleset" "crodri_com_firewall_custom" {
     },
     {
       ref         = "block_exposed_metrics_and_registration"
-      description = "Block exposed internal metrics and registration endpoints"
+      description = "Block exposed internal metrics, setup, and registration endpoints"
       enabled     = true
-      expression  = "(lower(http.request.uri.path) eq \"/metrics\" or starts_with(lower(http.request.uri.path), \"/metrics/\") or (http.host eq \"monitoring.crodri.com\" and starts_with(lower(http.request.uri.path), \"/grafana/metrics\")) or (http.host eq \"n8n.crodri.com\" and starts_with(lower(http.request.uri.path), \"/rest/owner/setup\")) or (http.host eq \"wallos.crodri.com\" and lower(http.request.uri.path) eq \"/registration.php\"))"
+      expression  = "(lower(http.request.uri.path) eq \"/metrics\" or starts_with(lower(http.request.uri.path), \"/metrics/\") or (http.host eq \"id.crodri.com\" and http.request.method in {\"GET\" \"POST\"} and http.request.uri.path eq \"/api/signup/setup\") or (http.host eq \"monitoring.crodri.com\" and starts_with(lower(http.request.uri.path), \"/grafana/metrics\")) or (http.host eq \"n8n.crodri.com\" and starts_with(lower(http.request.uri.path), \"/rest/owner/setup\")) or (http.host eq \"wallos.crodri.com\" and lower(http.request.uri.path) eq \"/registration.php\"))"
       action      = "block"
+    },
+    {
+      ref         = "block_pocket_id_admin_and_sensitive_apis"
+      description = "Keep Pocket ID admin UI and sensitive management APIs internal"
+      enabled     = true
+      expression  = "http.host eq \"id.crodri.com\" and (lower(http.request.uri.path) eq \"/settings\" or starts_with(lower(http.request.uri.path), \"/settings/\") or lower(http.request.uri.path) eq \"/api/users\" or starts_with(lower(http.request.uri.path), \"/api/users/\") or lower(http.request.uri.path) eq \"/api/user-groups\" or starts_with(lower(http.request.uri.path), \"/api/user-groups/\") or lower(http.request.uri.path) eq \"/api/api-keys\" or starts_with(lower(http.request.uri.path), \"/api/api-keys/\") or lower(http.request.uri.path) eq \"/api/audit-logs\" or starts_with(lower(http.request.uri.path), \"/api/audit-logs/\") or lower(http.request.uri.path) eq \"/api/application-configuration\" or starts_with(lower(http.request.uri.path), \"/api/application-configuration/\") or lower(http.request.uri.path) eq \"/api/custom-claims\" or starts_with(lower(http.request.uri.path), \"/api/custom-claims/\") or starts_with(lower(http.request.uri.path), \"/api/one-time-access-token\") or starts_with(lower(http.request.uri.path), \"/api/oidc/clients\"))"
+      action      = "block"
+    },
+    {
+      ref         = "challenge_pocket_id_suspicious_auth"
+      description = "Managed challenge on Pocket ID interactive auth for suspicious traffic"
+      enabled     = true
+      expression  = "http.host eq \"id.crodri.com\" and (lower(http.request.uri.path) eq \"/login\" or starts_with(lower(http.request.uri.path), \"/login/\") or lower(http.request.uri.path) eq \"/authorize\" or starts_with(lower(http.request.uri.path), \"/api/webauthn/\")) and (cf.threat_score > 10 or http.user_agent eq \"\")"
+      action      = "managed_challenge"
     },
     {
       ref         = "block_high_risk_countries"
@@ -110,14 +117,14 @@ resource "cloudflare_ruleset" "crodri_com_ratelimit" {
   rules = [
     {
       ref         = "ratelimit_login_post_endpoints"
-      description = "Rate limit POST login and authentication endpoints by IP"
+      description = "Rate limit login and authentication endpoints by IP"
       enabled     = true
-      expression  = "http.request.method eq \"POST\" and ((http.host eq \"ha.crodri.com\" and starts_with(lower(http.request.uri.path), \"/auth/\")) or (http.host eq \"id.crodri.com\" and (starts_with(lower(http.request.uri.path), \"/api/webauthn/\") or starts_with(lower(http.request.uri.path), \"/api/one-time-access-token\"))) or (http.host eq \"n8n.crodri.com\" and starts_with(lower(http.request.uri.path), \"/rest/login\")) or (http.host eq \"wallos.crodri.com\" and lower(http.request.uri.path) in {\"/login.php\" \"/passwordreset.php\"}) or lower(http.request.uri.path) in {\"/login\" \"/api/login\" \"/auth/login\"})"
+      expression  = "((http.host eq \"id.crodri.com\" and ((http.request.method in {\"GET\" \"POST\"} and starts_with(lower(http.request.uri.path), \"/api/webauthn/\")) or (http.request.method eq \"POST\" and (lower(http.request.uri.path) eq \"/api/oidc/token\" or starts_with(lower(http.request.uri.path), \"/api/one-time-access-token\"))))) or (http.request.method eq \"POST\" and ((http.host eq \"ha.crodri.com\" and starts_with(lower(http.request.uri.path), \"/auth/\")) or (http.host eq \"n8n.crodri.com\" and starts_with(lower(http.request.uri.path), \"/rest/login\")) or (http.host eq \"wallos.crodri.com\" and lower(http.request.uri.path) in {\"/login.php\" \"/passwordreset.php\"}) or lower(http.request.uri.path) in {\"/login\" \"/api/login\" \"/auth/login\"})))"
       action      = "block"
       ratelimit = {
         characteristics     = ["cf.colo.id", "ip.src"]
         period              = 10
-        requests_per_period = 10
+        requests_per_period = 5
         mitigation_timeout  = 10
       }
     },
