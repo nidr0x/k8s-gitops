@@ -5,5 +5,6 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - http-route.yaml
+  - pocket-id-oidc.yaml
   - network-policies.yaml
   - service.yaml

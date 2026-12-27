@@ -1,0 +1,30 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: wallos-users
+  namespace: wallos
+spec:
+  friendlyName: Wallos Users
+  users:
+    usernames:
+      - nidr0x
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: wallos
+  namespace: wallos
+spec:
+  name: Wallos
+  clientID: wallos
+  pkceEnabled: true
+  launchUrl: https://wallos.crodri.com
+  callbackUrls:
+    - https://wallos.crodri.com/index.php
+  allowedUserGroups:
+    - name: wallos-users
+  secret:
+    name: wallos-oidc-credentials
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET
