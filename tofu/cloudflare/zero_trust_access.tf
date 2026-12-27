@@ -10,22 +10,6 @@ resource "cloudflare_zero_trust_access_application" "emberd" {
   auto_redirect_to_identity = true
 }
 
-resource "cloudflare_zero_trust_access_identity_provider" "pocket_id" {
-  account_id = local.cloudflare_account_id
-  name       = "Pocket ID"
-  type       = "oidc"
-
-  config = {
-    client_id     = var.pocket_id_access_client_id
-    client_secret = var.pocket_id_access_client_secret
-    auth_url      = "https://id.crodri.com/authorize"
-    token_url     = "https://id.crodri.com/api/oidc/token"
-    certs_url     = "https://id.crodri.com/.well-known/jwks.json"
-    pkce_enabled  = true
-    scopes        = ["openid", "email", "profile"]
-  }
-}
-
 resource "cloudflare_zero_trust_access_policy" "allow_owner" {
   account_id = local.cloudflare_account_id
   name       = "Allow owner via Pocket ID"
@@ -58,9 +42,7 @@ resource "cloudflare_zero_trust_access_application" "transmission" {
   session_duration          = "24h"
   auto_redirect_to_identity = true
 
-  allowed_idps = [
-    cloudflare_zero_trust_access_identity_provider.pocket_id.id
-  ]
+  allowed_idps = ["961d12f7-4d01-45db-a6e7-754bcf5d41cc"]
 
   policies = [{
     id         = cloudflare_zero_trust_access_policy.allow_owner.id
@@ -76,9 +58,7 @@ resource "cloudflare_zero_trust_access_application" "n8n" {
   session_duration          = "24h"
   auto_redirect_to_identity = true
 
-  allowed_idps = [
-    cloudflare_zero_trust_access_identity_provider.pocket_id.id
-  ]
+  allowed_idps = ["961d12f7-4d01-45db-a6e7-754bcf5d41cc"]
 
   policies = [{
     id         = cloudflare_zero_trust_access_policy.allow_owner.id
