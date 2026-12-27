@@ -508,6 +508,20 @@ kubelet:
 
 kubeApiserver:
   enabled: true
+  vmScrape:
+    spec:
+      endpoints:
+        - bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+          port: https
+          scheme: https
+          tlsConfig:
+            caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+            serverName: kubernetes
+          metricRelabelConfigs:
+            - action: drop
+              sourceLabels:
+                - __name__
+              regex: (apiserver_request_sli_duration_seconds_bucket|apiserver_watch_events_sizes_bucket|apiserver_response_sizes_bucket|rest_client_request_duration_seconds_bucket)
 
 kubeControllerManager:
   enabled: true
