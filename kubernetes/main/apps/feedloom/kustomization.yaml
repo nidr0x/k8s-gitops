@@ -8,4 +8,3 @@ resources:
   - pocket-id-oidc.yaml
   - service.yaml
   - secret.yaml
-  - database.yaml
