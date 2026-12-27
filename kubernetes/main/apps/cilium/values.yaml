@@ -4,6 +4,22 @@ MTU: 1500
 
 kubeProxyReplacement: true
 
+routingMode: native
+autoDirectNodeRoutes: true
+ipv4NativeRoutingCIDR: 10.244.0.0/16
+
+bpf:
+  masquerade: true
+
+bandwidthManager:
+  enabled: true
+  bbr: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 192Mi
+
 localRedirectPolicy: true
 
 ipam:
@@ -27,6 +43,10 @@ externalIPs:
 operator:
   replicas: 3
   rollOutPods: true
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
   prometheus:
     enabled: true
   topologySpreadConstraints:
@@ -86,6 +106,10 @@ prometheus:
     trustCRDsExist: true
 
 envoy:
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
   securityContext:
     capabilities:
       keepCapNetBindService: true
