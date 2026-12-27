@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: emberd-default-deny-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: emberd
+  policyTypes:
+    - Ingress
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-emberd-from-cilium-gateway
+spec:
+  endpointSelector:
+    matchLabels:
+      app: emberd
+  ingress:
+    # Gateway API traffic is represented by Cilium's reserved ingress
+    # identity, not by the Envoy pod, so a pod/namespace selector would
+    # not match and would break access.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "4711"
+              protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-emberd-peer-ports
+spec:
+  podSelector:
+    matchLabels:
+      app: emberd
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 4662
+        - protocol: UDP
+          port: 4662
+        - protocol: UDP
+          port: 4672

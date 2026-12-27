@@ -47,3 +47,8 @@ import {
   to = cloudflare_ruleset.nidr0x_win_redirect
   id = "zones/e9805115c69cf5984ca29eea02f7aadd/8e9e073892bb43a49a851a3a2b6b991d"
 }
+
+import {
+  to = cloudflare_zero_trust_access_application.emberd
+  id = "de6356c843cfe00a0c3ff3b669892ca9/bc804986-dd85-43e9-a144-636c3ab87017"
+}
