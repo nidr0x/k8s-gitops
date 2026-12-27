@@ -20,11 +20,11 @@ spec:
   pkceEnabled: true
   launchUrl: https://wallos.crodri.com
   callbackUrls:
-    - https://wallos.crodri.com/oauth2/callback
+    - https://wallos.crodri.com/index.php
   allowedUserGroups:
     - name: wallos-users
   secret:
     name: wallos-oidc-credentials
     keys:
-      clientID: OAUTH2_PROXY_CLIENT_ID
-      clientSecret: OAUTH2_PROXY_CLIENT_SECRET
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET

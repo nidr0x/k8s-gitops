@@ -21,5 +21,5 @@ spec:
             type: PathPrefix
             value: /
       backendRefs:
-        - name: n8n-oauth2-proxy
-          port: 4180
+        - name: n8n
+          port: 5678

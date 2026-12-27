@@ -6,8 +6,5 @@ resources:
   - pvc.yaml
   - deployment.yaml
   - http-route.yaml
-  - pocket-id-oidc.yaml
-  - oauth2-proxy-cookie-secret.yaml
-  - oauth2-proxy.yaml
   - network-policies.yaml
   - service.yaml

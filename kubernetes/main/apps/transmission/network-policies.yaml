@@ -10,7 +10,7 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-oauth2-proxy-to-transmission
+  name: allow-from-cilium-gateway
 spec:
   podSelector:
     matchLabels:
@@ -18,25 +18,6 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - from:
-        - podSelector:
-            matchLabels:
-              app: transmission-oauth2-proxy
-      ports:
-        - protocol: TCP
-          port: 9091
----
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: allow-gateway-to-oauth2-proxy
-spec:
-  podSelector:
-    matchLabels:
-      app: transmission-oauth2-proxy
-  policyTypes:
-    - Ingress
-  ingress:
     - ports:
         - protocol: TCP
-          port: 4180
+          port: 9091
