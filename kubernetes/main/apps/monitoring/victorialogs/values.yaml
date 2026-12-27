@@ -5,7 +5,7 @@ server:
   persistentVolume:
     enabled: true
     size: 10Gi
-    storageClassName: "nfs"
+    storageClassName: "proxmox-k2-zfs"
   resources:
     requests:
       cpu: "250m"
