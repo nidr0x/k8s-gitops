@@ -2,7 +2,7 @@
 # executed. The last legacy resources were migrated to policies.kyverno.io, so
 # the chart's upgrade check runs again and blocks the release if one returns.
 admissionController:
-  replicas: 3
+  replicas: 2
   podDisruptionBudget:
     enabled: true
     minAvailable: 1
