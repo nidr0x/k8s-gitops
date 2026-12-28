@@ -36,6 +36,26 @@ spec:
           annotations:
             description: Public endpoint {{ $labels.instance }} has failed HTTP probes for at least five minutes.
             summary: A public service endpoint is unavailable.
+        - alert: PublicEndpointCertExpirySoon
+          expr: |
+            (probe_ssl_earliest_cert_expiry{job="monitoring-public-health"} - time()) < 14 * 24 * 3600
+          for: 15m
+          labels:
+            severity: warning
+            scope: observability
+          annotations:
+            description: TLS certificate for {{ $labels.instance }} expires in {{ $value | humanizeDuration }}.
+            summary: Public endpoint TLS certificate expires soon.
+        - alert: PublicEndpointCertExpiryCritical
+          expr: |
+            (probe_ssl_earliest_cert_expiry{job="monitoring-public-health"} - time()) < 7 * 24 * 3600
+          for: 15m
+          labels:
+            severity: critical
+            scope: observability
+          annotations:
+            description: TLS certificate for {{ $labels.instance }} expires in {{ $value | humanizeDuration }}.
+            summary: Public endpoint TLS certificate expiry is critical.
         - alert: TelltaleDNSLanUnavailable
           expr: |
             absent(probe_success{job="dns-lan-health"})

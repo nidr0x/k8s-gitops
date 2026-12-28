@@ -36,3 +36,23 @@ spec:
             bearer_token_secret:
               name: opensre-alertmanager-webhook
               key: token
+  inhibit_rules:
+    - source_matchers:
+        - severity="critical"
+      target_matchers:
+        - severity="warning"
+      equal:
+        - alertname
+        - namespace
+    - source_matchers:
+        - alertname="ArgoCDMetricsMissing"
+      target_matchers:
+        - alertname=~"ArgoCDApplication.*"
+      equal:
+        - scope
+    - source_matchers:
+        - alertname="KubeNodeNotReady"
+      target_matchers:
+        - alertname=~"HomelabApp.*|HomelabStatefulSet.*|KubePod.*"
+      equal:
+        - node
