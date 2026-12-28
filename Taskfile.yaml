@@ -26,6 +26,9 @@ includes:
   tofu:
     taskfile: .taskfiles/tofu
     dir: .taskfiles/tofu
+  sops:
+    taskfile: .taskfiles/sops
+    dir: .taskfiles/sops
 
 tasks:
   default:
