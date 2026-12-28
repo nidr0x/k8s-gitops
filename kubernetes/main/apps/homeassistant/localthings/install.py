@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 # renovate: datasource=github-releases depName=mbillow/localthings
-VERSION = "v0.43.0"
+VERSION = "v0.44.0"
 ARCHIVE_URL = (
     f"https://github.com/mbillow/localthings/archive/refs/tags/{VERSION}.tar.gz"
 )
