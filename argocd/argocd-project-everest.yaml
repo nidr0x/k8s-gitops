@@ -18,6 +18,10 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: csi-driver-nfs
       server: https://kubernetes.default.svc
+    - namespace: default
+      server: https://kubernetes.default.svc
+    - namespace: emberd
+      server: https://kubernetes.default.svc
     - namespace: gateway
       server: https://kubernetes.default.svc
     - namespace: kube-monitoring
