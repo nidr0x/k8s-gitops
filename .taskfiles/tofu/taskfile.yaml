@@ -8,11 +8,19 @@ vars:
 
 tasks:
   init:
-    desc: Initialize OpenTofu with Doppler secrets [MODULE=cloudflare]
-    cmd: doppler run --scope "{{.TOFU_DIR}}" -- tofu -chdir="{{.TOFU_DIR}}" init {{.CLI_ARGS}}
+    desc: Initialize OpenTofu with SOPS backend secrets and Doppler [MODULE=cloudflare]
+    cmd: |
+      export SOPS_AGE_KEY="${SOPS_AGE_KEY:-$(security find-generic-password -a "$USER" -s "sops-age-key" -w 2>/dev/null)}"
+      if [ -f "{{.TOFU_DIR}}/secrets.conf" ]; then
+        sops exec-file "{{.TOFU_DIR}}/secrets.conf" \
+          'doppler run --scope "{{.TOFU_DIR}}" -- tofu -chdir="{{.TOFU_DIR}}" init -backend-config={} {{.CLI_ARGS}}'
+      else
+        doppler run --scope "{{.TOFU_DIR}}" -- tofu -chdir="{{.TOFU_DIR}}" init {{.CLI_ARGS}}
+      fi
     preconditions:
       - test -d "{{.TOFU_DIR}}"
       - command -v doppler >/dev/null
+      - command -v sops >/dev/null
       - command -v tofu >/dev/null
 
   plan:

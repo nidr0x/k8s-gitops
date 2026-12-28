@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+vars:
+  SOPS_FILES: >-
+    argocd/secret.yaml
+    argocd/pocket-id-sso.yaml
+    kubernetes/main/apps/monitoring/victoria-metrics-k8s-stack/pocket-id-secret.yaml
+    talos/talsecret.yaml
+    tofu/cloudflare/secrets.conf
+
+tasks:
+  edit:
+    desc: Edit a SOPS-encrypted file using age key from Keychain [FILE=path]
+    requires:
+      vars: [FILE]
+    cmd: |
+      export SOPS_AGE_KEY="${SOPS_AGE_KEY:-$(security find-generic-password -a "$USER" -s "sops-age-key" -w 2>/dev/null)}"
+      sops "{{.ROOT_DIR}}/{{.FILE}}"
+    preconditions:
+      - command -v sops >/dev/null
+
+  check:
+    desc: Verify all SOPS-encrypted files can be decrypted with the current age key
+    cmd: |
+      export SOPS_AGE_KEY="${SOPS_AGE_KEY:-$(security find-generic-password -a "$USER" -s "sops-age-key" -w 2>/dev/null)}"
+      for f in {{.SOPS_FILES}}; do
+        sops -d "{{.ROOT_DIR}}/$f" >/dev/null && echo "OK: $f"
+      done
+    preconditions:
+      - command -v sops >/dev/null
+
+  rekey:
+    desc: Update recipients on all SOPS-encrypted files from .sops.yaml
+    cmd: |
+      export SOPS_AGE_KEY="${SOPS_AGE_KEY:-$(security find-generic-password -a "$USER" -s "sops-age-key" -w 2>/dev/null)}"
+      for f in {{.SOPS_FILES}}; do
+        sops updatekeys -y "{{.ROOT_DIR}}/$f"
+      done
+    preconditions:
+      - command -v sops >/dev/null
