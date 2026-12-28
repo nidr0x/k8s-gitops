@@ -6,23 +6,23 @@ spec:
   groups:
     - name: homelab-apps
       rules:
-        - alert: HomeAssistantCNPGBackupMissing
+        - alert: MainDatabaseCNPGBackupMissing
           record: ""
           annotations:
-            description: No completed CNPG backup for the Home Assistant database has been recorded in the last 26 hours.
-            summary: Home Assistant CNPG backup is stale or missing.
+            description: No completed CNPG backup for the shared main-database cluster has been recorded in the last 26 hours.
+            summary: Main database CNPG backup is stale or missing.
           expr: |
             absent(
               cnpg_backup_status_stopped_at{
-                namespace="homeassistant",
-                cluster="homeassistant-database"
+                namespace="cloudnative-pg",
+                cluster="main-database"
               }
             )
             or
             time() - max by (namespace, cluster) (
               cnpg_backup_status_stopped_at{
-                namespace="homeassistant",
-                cluster="homeassistant-database"
+                namespace="cloudnative-pg",
+                cluster="main-database"
               }
             ) > 26 * 3600
           for: 15m
@@ -36,7 +36,7 @@ spec:
             summary: CNPG backup is stale or missing.
           expr: |
             time() - max by (namespace, cluster) (
-              cnpg_backup_status_stopped_at{cluster!="homeassistant-database"}
+              cnpg_backup_status_stopped_at{cluster!="main-database"}
             ) > 26 * 3600
           for: 15m
           labels:
