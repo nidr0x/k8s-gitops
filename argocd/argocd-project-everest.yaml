@@ -22,6 +22,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: default
       server: https://kubernetes.default.svc
+    - namespace: emberd
+      server: https://kubernetes.default.svc
     - namespace: ferrous-dns
       server: https://kubernetes.default.svc
     - namespace: gateway

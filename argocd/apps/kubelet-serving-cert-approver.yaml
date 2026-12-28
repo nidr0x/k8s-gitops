@@ -8,7 +8,7 @@ spec:
   project: everest
   source:
     repoURL: https://github.com/alex1989hu/kubelet-serving-cert-approver.git
-    path: deploy
+    path: deploy/ha
     # renovate: datasource=github-releases depName=alex1989hu/kubelet-serving-cert-approver
     targetRevision: v0.12.1
   destination:
