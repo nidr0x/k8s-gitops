@@ -16,6 +16,11 @@ Icon
 kubeconfig
 talosconfig
 
+# SOPS / age keys
+*.agekey
+age.key
+keys.txt
+
 # Taskfile
 .task
 
