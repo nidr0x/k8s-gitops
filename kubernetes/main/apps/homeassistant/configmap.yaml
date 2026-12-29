@@ -58,6 +58,18 @@ data:
           - sensor.solis_s6_eh1p_clock_minutes
           - sensor.solis_s6_eh1p_pv_bus_voltage
           - sensor.solis_s6_eh1p_backup_ac_voltage_phase_a
+          # Predbat forecast/plan entities whose attributes exceed HA's 16 KB recorder limit.
+          - predbat.load_energy
+          - predbat.pv_energy
+          - predbat.load_power_best
+          - predbat.best_load_energy
+          - predbat.plan_html
+          - predbat.metric
+          - predbat.base10_metric
+          - predbat.best10_metric
+          - predbat.best_metric
+          - predbat.cost_yesterday
+          - predbat.savings_yesterday_predbat
           - sensor.solis_s6_eh1p_a_phase_voltage
           - sensor.solis_s6_eh1p_a_phase_current
           - sensor.solis_s6_eh1p_grid_frequency
