@@ -89,3 +89,19 @@ resource "cloudflare_zero_trust_access_application" "n8n_webhooks_test" {
     precedence = 1
   }]
 }
+
+resource "cloudflare_zero_trust_access_application" "predbat" {
+  account_id                = local.cloudflare_account_id
+  name                      = "Predbat"
+  domain                    = "predbat.crodri.com"
+  type                      = "self_hosted"
+  session_duration          = "24h"
+  auto_redirect_to_identity = true
+
+  allowed_idps = ["961d12f7-4d01-45db-a6e7-754bcf5d41cc"]
+
+  policies = [{
+    id         = cloudflare_zero_trust_access_policy.allow_owner.id
+    precedence = 1
+  }]
+}
