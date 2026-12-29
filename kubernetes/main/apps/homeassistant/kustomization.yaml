@@ -24,6 +24,9 @@ configMapGenerator:
 resources:
   - namespace.yaml
   - secret.yaml
+  - predbat-secret.yaml
+  - predbat-configmap.yaml
+  - predbat.yaml
   - private-packages.yaml
   - backup-cronjob.yaml
   - pv-nfs4.yaml

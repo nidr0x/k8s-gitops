@@ -1,0 +1,156 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: predbat-config
+  namespace: homeassistant
+data:
+  apps.yaml: |
+    # Predbat standalone — Strict read-only monitor mode
+    # Based on the official solis_local.yaml template (Pho3niX90/solis_modbus)
+    # IMPORTANT: No write entities or Modbus control registers are mapped in Phase 2.
+    pred_bat:
+      module: predbat
+      class: PredBat
+
+      # Local connection to Home Assistant (internal ClusterIP in the same namespace)
+      ha_url: "http://homeassistant.homeassistant.svc.cluster.local:8123"
+      ha_key: !secret ha_key
+
+      # Built-in Predbat web server (plan and diagnostic UI)
+      web_enable: true
+      web_bind: "0.0.0.0"
+      web_port: 5052
+
+      # Currency (EUR / cents — Predbat expects c/kWh in rates_import and rates_export)
+      currency_code: "EUR"
+      currency_symbols:
+        - "€"
+        - "c"
+
+      # Strict safety: read-only and Monitor mode from startup
+      set_read_only: true
+      set_reserve_min: 10
+      # Operating mode: Monitor (sends no commands and performs no inverter writes)
+      # switch.predbat_set_read_only stays on and solis_modbus stays in poll_profile: essential
+
+      # Consumption history (requires recorder.purge_keep_days >= 15 in HA)
+      days_previous:
+        - 7
+        - 14
+      days_previous_weight:
+        - 0.6
+        - 0.4
+
+      # Initial efficiency losses (to be recalibrated after 7+ days of observation)
+      # Observed Solis totals: charge 977 kWh / discharge 943 kWh (~96.5% DC-DC)
+      battery_loss: 0.04
+      battery_loss_discharge: 0.04
+      inverter_loss: 0.04
+
+      # 4.6 kW contracted power and dynamic Tesla charging (Neurio)
+      # Charge initially capped at 4.5 kW and nominal discharge at 5.0 kW (S6-EH1P5K-L-PLUS)
+      charge_rate: 4.5
+      discharge_rate: 5.0
+      # Zero export: no grid export allowed and no feed-in compensation
+      export_limit: 0
+      metric_export_limit: 0
+
+      # Solis S6-EH1P5K-L-PLUS inverter + Dyness PowerBrick Plus battery (16.07 kWh nominal)
+      # Avoid double counting: use nominal capacity 16.07 kWh + 10% minimum reserve (set_reserve_min: 10)
+      # -> ~14.46 kWh usable (do NOT combine 15.27 kWh usable with an extra 10% reserve).
+      inverter:
+        - name: "SolisRC"
+          has_rest_api: false
+          has_solis_rc: true
+          has_reserve_soc: false
+          support_charge_freeze: false
+          support_discharge_freeze: false
+          support_feedin_first: false
+          num_inverters: 1
+          # Read-only entities exposed by Pho3niX90/solis_modbus (poll_profile: essential)
+          soc_percent:
+            - sensor.solis_s6_eh1p_battery_soc
+          soc_max:
+            - 16.07
+          load_today:
+            - sensor.solis_s6_eh1p_today_energy_consumption
+          pv_today:
+            - sensor.solis_s6_eh1p_pv_today_energy_generation
+          import_today:
+            - sensor.solis_s6_eh1p_today_energy_imported_from_grid
+          export_today:
+            - sensor.solis_s6_eh1p_today_energy_fed_into_grid
+          load_power:
+            - sensor.solis_s6_eh1p_household_load_power
+          pv_power:
+            - sensor.solis_s6_eh1p_total_pv_power
+          battery_power:
+            - sensor.solis_s6_eh1p_battery_power_net
+
+      # Tesla Model 3 Highland / Wall Connector Gen 3
+      # Uses the existing daily utility_meter (midnight reset, source: sensor.tesla_wall_connector_energy)
+      # to subtract EV charging from the household load forecast.
+      car_charging_energy: sensor.energia_coche_tesla_diaria
+      # Prevent the simulation from discharging the home battery during overnight Tesla charging
+      car_charging_hold: true
+
+      # BonArea Triple tariff (2.0TD) — tax-inclusive prices in euro cents (c/kWh)
+      # Formula: base_price * (1 + IEE) * (1 + VAT)
+      # Spain 2026 rates: IEE 5.11269632%, VAT 21% -> factor 1.2718636255
+      # Tax-exclusive base: P1 = 0.1689 EUR/kWh, P2 = 0.0899 EUR/kWh, P3 = 0.0570 EUR/kWh
+      # Tax-inclusive:      P1 = 21.48 c/kWh,    P2 = 11.43 c/kWh,    P3 = 7.25 c/kWh
+      # NOTE: Spanish national holidays are tracked dynamically via sensor.bonarea_precio_actual_con_impuestos;
+      # for 24h planning, rates_import covers weekdays (1-5) and weekends (6-7) with no gaps.
+      rates_import:
+        # Monday to Friday — Off-peak P3 (00:00-08:00)
+        - start: "00:00:00"
+          end: "08:00:00"
+          rate: 7.25
+          day_of_week: "1,2,3,4,5"
+        # Monday to Friday — Shoulder P2 (08:00-10:00)
+        - start: "08:00:00"
+          end: "10:00:00"
+          rate: 11.43
+          day_of_week: "1,2,3,4,5"
+        # Monday to Friday — Peak P1 (10:00-14:00)
+        - start: "10:00:00"
+          end: "14:00:00"
+          rate: 21.48
+          day_of_week: "1,2,3,4,5"
+        # Monday to Friday — Shoulder P2 (14:00-18:00)
+        - start: "14:00:00"
+          end: "18:00:00"
+          rate: 11.43
+          day_of_week: "1,2,3,4,5"
+        # Monday to Friday — Peak P1 (18:00-22:00)
+        - start: "18:00:00"
+          end: "22:00:00"
+          rate: 21.48
+          day_of_week: "1,2,3,4,5"
+        # Monday to Friday — Shoulder P2 (22:00-00:00)
+        - start: "22:00:00"
+          end: "00:00:00"
+          rate: 11.43
+          day_of_week: "1,2,3,4,5"
+        # Saturdays and Sundays — Off-peak P3 all day (00:00-00:00)
+        - start: "00:00:00"
+          end: "00:00:00"
+          rate: 7.25
+          day_of_week: "6,7"
+
+      # Export compensation: 0 EUR/kWh (zero export enabled)
+      rates_export:
+        - start: "00:00:00"
+          end: "00:00:00"
+          rate: 0.0
+
+      # PV forecast — Solcast Hobbyist (free tier: 10 req/day -> poll every 8h = 3 req/day)
+      # API key is injected at runtime from the Kubernetes Secret (Doppler) into /config/secrets.yaml
+      solcast_host: "https://api.solcast.com.au/"
+      solcast_api_key: !secret solcast_api_key
+      solcast_poll_hours: 8
+
+      # Future integration: Samsung heat pump (DHW and underfloor heating)
+      # No active control or dedicated sensor yet. Once its energy meter is integrated:
+      # load_forecast:
+      #   - sensor.aerotermia_samsung_energia_diaria
