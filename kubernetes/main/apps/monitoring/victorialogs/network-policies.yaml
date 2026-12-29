@@ -15,7 +15,7 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/instance: victorialogs
-              app.kubernetes.io/name: vector
+              app.kubernetes.io/name: victoria-logs-collector
         - podSelector:
             matchLabels:
               app.kubernetes.io/instance: victoria-metrics-k8s-stack
@@ -35,12 +35,12 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: allow-vmagent-scrape-vector
+  name: allow-vmagent-scrape-victoria-logs-collector
 spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/instance: victorialogs
-      app.kubernetes.io/name: vector
+      app.kubernetes.io/name: victoria-logs-collector
   policyTypes:
     - Ingress
   ingress:
@@ -51,7 +51,7 @@ spec:
               app.kubernetes.io/name: vmagent
       ports:
         - protocol: TCP
-          port: 9090
+          port: 9429
 ---
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy

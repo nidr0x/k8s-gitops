@@ -3,7 +3,7 @@ validationFailureAction: Enforce
 
 # Exclude infrastructure namespaces that run host-level DaemonSets
 # (Cilium, Spegel, node-local-dns, node-problem-detector, Proxmox CSI,
-# cloudflared-quic, NFS CSI, prometheus-node-exporter, and Vector).
+# cloudflared-quic, NFS CSI, prometheus-node-exporter, and victoria-logs-collector).
 vpolExclude:
   excludeNamespaces:
     - kube-system

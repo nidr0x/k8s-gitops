@@ -1,0 +1,15 @@
+remoteWrite:
+  - url: http://victorialogs-server-gateway.kube-monitoring.svc.cluster.local:9428/victorialogs/insert/native
+
+collector:
+  includePodLabels: true
+  includePodAnnotations: false
+  includeNodeLabels: false
+  includeNodeAnnotations: false
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 48Mi
+  limits:
+    memory: 128Mi

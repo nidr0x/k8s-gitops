@@ -869,7 +869,7 @@
             "type": "prometheus",
             "uid": "${datasource}"
           },
-          "expr": "up{job=~\"cilium-agent|cilium-operator|external-secrets|external-dns|kyverno.*|node-problem-detector|cert-manager|cloudflared|victorialogs|vector\"}",
+          "expr": "up{job=~\"cilium-agent|cilium-operator|external-secrets|external-dns|kyverno.*|node-problem-detector|cert-manager|cloudflared|victorialogs|victoria-logs-collector\"}",
           "refId": "A",
           "instant": true,
           "format": "table"

@@ -56,22 +56,6 @@ spec:
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMServiceScrape
 metadata:
-  name: victorialogs-vector
-spec:
-  jobLabel: app.kubernetes.io/name
-  namespaceSelector:
-    matchNames:
-      - kube-monitoring
-  selector:
-    matchLabels:
-      app.kubernetes.io/name: vector
-  endpoints:
-    - port: prom-exporter
-      interval: 60s
----
-apiVersion: operator.victoriametrics.com/v1beta1
-kind: VMServiceScrape
-metadata:
   name: blackbox-exporter
 spec:
   jobLabel: app.kubernetes.io/name
