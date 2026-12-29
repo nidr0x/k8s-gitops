@@ -25,7 +25,7 @@ spec:
       automountServiceAccountToken: false
       initContainers:
         - name: init-predbat-config
-          image: ghcr.io/edhull/predbat:latest
+          image: ghcr.io/edhull/predbat:v10.2.0
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -53,7 +53,7 @@ spec:
               readOnly: true
       containers:
         - name: predbat
-          image: ghcr.io/edhull/predbat:latest
+          image: ghcr.io/edhull/predbat:v10.2.0
           imagePullPolicy: IfNotPresent
           env:
             - name: TZ
