@@ -16,6 +16,8 @@ data:
       packages: !include_dir_named packages
       time_zone: Europe/Madrid
       unit_system: metric
+      latitude: !env_var HOMEASSISTANT_LATITUDE
+      longitude: !env_var HOMEASSISTANT_LONGITUDE
 
     http:
       use_x_forwarded_for: true

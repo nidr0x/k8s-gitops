@@ -100,6 +100,16 @@ spec:
                 secretKeyRef:
                   name: homeassistant-main-database-app
                   key: uri
+            - name: HOMEASSISTANT_LATITUDE
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-private-packages
+                  key: HOMEASSISTANT_LATITUDE
+            - name: HOMEASSISTANT_LONGITUDE
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-private-packages
+                  key: HOMEASSISTANT_LONGITUDE
           volumeMounts:
             - name: homeassistant-config
               mountPath: /config
@@ -160,6 +170,16 @@ spec:
                 secretKeyRef:
                   name: homeassistant-main-database-app
                   key: uri
+            - name: HOMEASSISTANT_LATITUDE
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-private-packages
+                  key: HOMEASSISTANT_LATITUDE
+            - name: HOMEASSISTANT_LONGITUDE
+              valueFrom:
+                secretKeyRef:
+                  name: homeassistant-private-packages
+                  key: HOMEASSISTANT_LONGITUDE
           resources:
             requests:
               cpu: 50m
