@@ -17,3 +17,9 @@ spec:
     - secretKey: health.yaml
       remoteRef:
         key: HA_PACKAGE_HEALTH_YAML
+    - secretKey: HOMEASSISTANT_LATITUDE
+      remoteRef:
+        key: HOMEASSISTANT_LATITUDE
+    - secretKey: HOMEASSISTANT_LONGITUDE
+      remoteRef:
+        key: HOMEASSISTANT_LONGITUDE
