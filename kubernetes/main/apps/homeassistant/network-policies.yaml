@@ -129,3 +129,20 @@ spec:
         - ports:
             - port: "8123"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-predbat-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      app: predbat
+  ingress:
+    # LAN traffic through the internal Gateway API listener.
+    - fromEntities:
+        - ingress
+      toPorts:
+        - ports:
+            - port: "5052"
+              protocol: TCP
