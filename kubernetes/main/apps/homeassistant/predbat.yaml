@@ -1,0 +1,126 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: predbat
+  namespace: homeassistant
+  labels:
+    app: predbat
+    alerts.nidr0x.win/enabled: "true"
+  annotations:
+    configmap.reloader.stakater.com/reload: predbat-config
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: predbat
+  template:
+    metadata:
+      labels:
+        app: predbat
+        alerts.nidr0x.win/enabled: "true"
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: init-predbat-config
+          image: ghcr.io/edhull/predbat:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              mkdir -p /config
+              cp /config-source/apps.yaml /config/apps.yaml
+              cat > /config/secrets.yaml <<EOF
+              ha_key: "${PREDBAT_HA_TOKEN}"
+              solcast_api_key: "${SOLCAST_API_KEY}"
+              EOF
+              chmod 600 /config/secrets.yaml
+          envFrom:
+            - secretRef:
+                name: predbat-secrets
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: predbat-runtime-config
+              mountPath: /config
+            - name: predbat-config-source
+              mountPath: /config-source
+              readOnly: true
+      containers:
+        - name: predbat
+          image: ghcr.io/edhull/predbat:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: TZ
+              value: "Europe/Madrid"
+          envFrom:
+            - secretRef:
+                name: predbat-secrets
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
+          ports:
+            - name: http
+              protocol: TCP
+              containerPort: 5052
+          volumeMounts:
+            - name: predbat-runtime-config
+              mountPath: /config
+          startupProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            timeoutSeconds: 2
+            periodSeconds: 5
+            successThreshold: 1
+            failureThreshold: 30
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            timeoutSeconds: 2
+            periodSeconds: 15
+            successThreshold: 1
+            failureThreshold: 10
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            timeoutSeconds: 2
+            periodSeconds: 10
+            successThreshold: 1
+            failureThreshold: 10
+      volumes:
+        - name: predbat-config-source
+          configMap:
+            name: predbat-config
+        - name: predbat-runtime-config
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: predbat
+  namespace: homeassistant
+  labels:
+    app: predbat
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      protocol: TCP
+      port: 5052
+      targetPort: http
+  selector:
+    app: predbat

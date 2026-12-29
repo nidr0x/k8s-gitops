@@ -111,3 +111,21 @@ spec:
               protocol: TCP
             - port: "8097"
               protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-predbat-to-homeassistant
+spec:
+  endpointSelector:
+    matchLabels:
+      app: homeassistant
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:app: predbat
+            k8s:io.kubernetes.pod.namespace: homeassistant
+      toPorts:
+        - ports:
+            - port: "8123"
+              protocol: TCP
