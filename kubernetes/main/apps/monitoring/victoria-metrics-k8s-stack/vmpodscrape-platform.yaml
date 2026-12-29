@@ -102,3 +102,21 @@ spec:
     - targetPort: 20257
       path: /metrics
       interval: 60s
+---
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMPodScrape
+metadata:
+  name: victoria-logs-collector
+spec:
+  jobLabel: app.kubernetes.io/name
+  namespaceSelector:
+    matchNames:
+      - kube-monitoring
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: victorialogs
+      app.kubernetes.io/name: victoria-logs-collector
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
+      interval: 60s

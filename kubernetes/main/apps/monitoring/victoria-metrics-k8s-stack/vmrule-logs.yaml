@@ -6,15 +6,15 @@ spec:
   groups:
     - name: log-ingestion
       rules:
-        - alert: VectorUnavailable
-          expr: absent(up{job="vector"}) or min(up{job="vector"}) == 0
+        - alert: VictoriaLogsCollectorUnavailable
+          expr: absent(up{job="victoria-logs-collector"}) or min(up{job="victoria-logs-collector"}) == 0
           for: 5m
           labels:
             severity: warning
             scope: observability
           annotations:
-            description: Vector's metrics service has no healthy targets.
-            summary: Vector log ingestion is unavailable.
+            description: VictoriaLogs Collector has no healthy scrape targets.
+            summary: VictoriaLogs Collector log ingestion is unavailable.
         - alert: VictoriaLogsNoIngestion
           expr: |
             absent(vl_rows_ingested_total)

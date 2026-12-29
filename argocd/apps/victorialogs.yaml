@@ -25,6 +25,12 @@ spec:
             value: proxmox-k2-zfs
         valueFiles:
           - $nidr0x-k8s-gitops/kubernetes/main/apps/monitoring/victorialogs/values.yaml
+    - repoURL: https://victoriametrics.github.io/helm-charts
+      targetRevision: 0.3.12
+      chart: victoria-logs-collector
+      helm:
+        valueFiles:
+          - $nidr0x-k8s-gitops/kubernetes/main/apps/monitoring/victorialogs/collector-values.yaml
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
