@@ -8,3 +8,4 @@ resources:
   - secret.yaml
   - main-database.yaml
   - network-policies.yaml
+  - pdb.yaml
