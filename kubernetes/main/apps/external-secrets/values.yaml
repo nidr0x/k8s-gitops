@@ -1,6 +1,10 @@
 fullnameOverride: external-secrets
 replicaCount: 2
 
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
 topologySpreadConstraints:
   - maxSkew: 1
     topologyKey: kubernetes.io/hostname

@@ -43,6 +43,10 @@ externalIPs:
 operator:
   replicas: 3
   rollOutPods: true
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+    maxUnavailable: null
   resources:
     requests:
       cpu: 20m
