@@ -10,6 +10,8 @@ metadata:
 spec:
   description: Least-privilege project for homelab user workloads
   destinations:
+    - namespace: esphome
+      server: https://kubernetes.default.svc
     - namespace: homeassistant
       server: https://kubernetes.default.svc
     - namespace: feedloom
