@@ -45,7 +45,7 @@ spec:
               mountPath: /data
       containers:
         - name: network-optimizer
-          image: ghcr.io/ozark-connect/network-optimizer:2.12.12
+          image: ghcr.io/ozark-connect/network-optimizer:2.13.0
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false
