@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: emberd
-          image: ghcr.io/untaimed18/emberd:1.9.2
+          image: ghcr.io/untaimed18/emberd:1.9.5
           imagePullPolicy: IfNotPresent
           securityContext:
             runAsUser: 1001
