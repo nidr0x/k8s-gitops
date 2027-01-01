@@ -170,7 +170,10 @@ data:
       solcast_api_key: !secret solcast_api_key
       solcast_poll_hours: 8
 
-      # Future integration: Samsung heat pump (DHW and underfloor heating)
-      # No active control or dedicated sensor yet. Once its energy meter is integrated:
+      # Samsung EHS ClimateHub — DHW boost accounting via Predbat iBoost
+      iboost_energy_today: sensor.aerotermia_consumo_acs_diario
+      iboost_energy_scaling: 1.0
+
+      # Future integration: Samsung heat pump space heating load forecast
       # load_forecast:
-      #   - sensor.aerotermia_samsung_energia_diaria
+      #   - sensor.aerotermia_consumo_calefaccion_diario
