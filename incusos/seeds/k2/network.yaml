@@ -1,4 +1,4 @@
-version: "1.0"
+version: "1"
 confirmation_timeout: 5m
 dns:
   domain: local

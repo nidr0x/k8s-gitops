@@ -5,9 +5,9 @@ variable "storage_pool" {
 }
 
 variable "network_bridge" {
-  description = "IncusOS host VLAN bridge connected to VLAN 3."
+  description = "IncusOS host bridge connected to trunk interface."
   type        = string
-  default     = "vlan3"
+  default     = "enp2s0"
 }
 
 variable "talos_image" {

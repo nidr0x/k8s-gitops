@@ -9,3 +9,4 @@ vpolExclude:
     - kube-system
     - csi-driver-nfs
     - kube-monitoring
+    - local-path-storage

@@ -15,6 +15,9 @@ spec:
     path: deploy/chart/local-path-provisioner
     helm:
       valuesObject:
+        helperImage:
+          repository: docker.io/library/busybox
+          tag: "1.37"
         storageClass:
           name: local-path
           defaultClass: false
