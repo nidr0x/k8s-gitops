@@ -111,6 +111,53 @@ resource "incus_instance" "talos" {
   }
 }
 
+resource "incus_instance" "operations_center" {
+  name    = "operations-center"
+  remote  = "everest"
+  project = "default"
+  type    = "virtual-machine"
+
+  config = {
+    "boot.autostart"      = "true"
+    "limits.cpu"          = "2"
+    "limits.memory"       = "4GiB"
+    "security.secureboot" = "false"
+  }
+
+  device {
+    name = "root"
+    type = "disk"
+    properties = {
+      path = "/"
+      pool = var.storage_pool
+      size = "50GiB"
+    }
+  }
+
+  device {
+    name = "vtpm"
+    type = "tpm"
+    properties = {
+      path = "/dev/tpm0"
+    }
+  }
+
+  device {
+    name = "eth0"
+    type = "nic"
+    properties = {
+      nictype = "bridged"
+      parent  = var.network_bridge
+      vlan    = "3"
+      hwaddr  = "BC:24:11:0C:00:01"
+    }
+  }
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "incus_instance" "opensre" {
   name   = "opensre"
   remote = "everest"
