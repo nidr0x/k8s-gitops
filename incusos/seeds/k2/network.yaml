@@ -1,0 +1,25 @@
+version: "1.0"
+confirmation_timeout: 5m
+dns:
+  domain: local
+  hostname: k2
+  nameservers:
+    - 192.168.5.1
+    - 1.1.1.1
+interfaces:
+  - name: enp2s0
+    hwaddr: 24:fb:e3:24:9a:cc
+    required_for_online: "no"
+    roles:
+      - instances
+    vlan_tags:
+      - 3
+vlans:
+  - name: vlan3
+    parent: enp2s0
+    id: 3
+    addresses:
+      - 192.168.5.88/24
+    routes:
+      - to: 0.0.0.0/0
+        via: 192.168.5.1
