@@ -1,0 +1,5 @@
+version: "1.0"
+force_install: true
+target:
+  bus: nvme
+wipe: true

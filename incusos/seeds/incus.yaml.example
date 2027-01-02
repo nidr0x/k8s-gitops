@@ -1,0 +1,17 @@
+# Copy to incusos/seeds/<node>/incus.yaml (do NOT commit real certificates).
+# Generate your local client certificate once with: incus remote list (or incus config trust add)
+# Contents of ~/.config/incus/client.crt go into `certificate:` below.
+version: "1"
+apply_defaults: true
+
+preseed:
+  config:
+    core.https_address: "[::]:8443"
+  certificates:
+    - name: admin-client
+      type: client
+      description: "Initial admin client certificate"
+      certificate: |
+        -----BEGIN CERTIFICATE-----
+        REPLACE_WITH_CONTENTS_OF_CLIENT_CRT
+        -----END CERTIFICATE-----
