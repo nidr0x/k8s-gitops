@@ -28,7 +28,7 @@ spec:
           imagePullPolicy: IfNotPresent
           args:
             - --primary-interface
-            - ens18
+            - enp5s0
           securityContext:
             allowPrivilegeEscalation: false
           resources:
