@@ -30,6 +30,8 @@ spec:
       server: https://kubernetes.default.svc
     - namespace: kyverno
       server: https://kubernetes.default.svc
+    - namespace: local-path-storage
+      server: https://kubernetes.default.svc
     - namespace: pocket-id
       server: https://kubernetes.default.svc
     - namespace: talos-backup
@@ -59,6 +61,7 @@ spec:
     - https://charts.deliveryhero.io/
     - https://argoproj.github.io/argo-helm
     - ghcr.io/aclerici38/charts
+    - https://github.com/rancher/local-path-provisioner
   clusterResourceWhitelist:
     - group: ""
       kind: Namespace
