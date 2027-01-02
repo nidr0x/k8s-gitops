@@ -3,7 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: esphome-config
 spec:
-  storageClassName: proxmox-k2-zfs
+  storageClassName: nfs
   accessModes:
     - ReadWriteOnce
   resources:

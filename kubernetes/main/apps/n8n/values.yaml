@@ -35,7 +35,7 @@ main:
 
   persistence:
     enabled: true
-    storageClass: proxmox-k2-zfs
+    storageClass: nfs
     size: 2Gi
 
   extraEnvVars:
