@@ -5,6 +5,7 @@ resources:
   - cloudflare-access-oidc.yaml
   - deployment.yaml
   - http-route.yaml
+  - incus-oidc.yaml
   - network-policies.yaml
   - operator-instance.yaml
   - pdb.yaml

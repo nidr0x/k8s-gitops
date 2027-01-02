@@ -1,0 +1,30 @@
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDUserGroup
+metadata:
+  name: incus-users
+  namespace: pocket-id
+spec:
+  friendlyName: Incus Users
+  users:
+    usernames:
+      - nidr0x
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: incus
+  namespace: pocket-id
+spec:
+  name: Incus
+  clientID: incus
+  isPublic: true
+  pkceEnabled: true
+  deviceCodeEnabled: true
+  skipConsent: true
+  launchUrl: https://192.168.5.46:8443/ui/
+  callbackUrls:
+    - https://192.168.5.46:8443/oidc/callback
+    - https://192.168.5.11:8443/oidc/callback
+    - https://192.168.5.88:8443/oidc/callback
+  allowedUserGroups:
+    - name: incus-users
