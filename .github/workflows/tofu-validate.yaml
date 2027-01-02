@@ -36,7 +36,7 @@ jobs:
       matrix:
         module:
           - cloudflare
-          - proxmox
+          - incus
 
     defaults:
       run:
