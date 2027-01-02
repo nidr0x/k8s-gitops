@@ -13,20 +13,20 @@ nodes:
   - host: controlplane-01
     ip: 192.168.5.90
     role: control-plane
-    schematicId: a2c088eba8bcde14b4a3412f3e7713f793b4fd7e4ca1d7552dc2ea842f69cd2c
+    schematicId: 5f78568bb5231066cbd524ab0164ec94605a7a087257e8783fe87a3199e3ac2f
   - host: controlplane-02
     ip: 192.168.5.91
     role: control-plane
-    schematicId: a2c088eba8bcde14b4a3412f3e7713f793b4fd7e4ca1d7552dc2ea842f69cd2c
+    schematicId: 5f78568bb5231066cbd524ab0164ec94605a7a087257e8783fe87a3199e3ac2f
   - host: controlplane-03
     ip: 192.168.5.92
     role: control-plane
-    schematicId: a2c088eba8bcde14b4a3412f3e7713f793b4fd7e4ca1d7552dc2ea842f69cd2c
+    schematicId: 5f78568bb5231066cbd524ab0164ec94605a7a087257e8783fe87a3199e3ac2f
   - host: worker-01
     ip: 192.168.5.100
     role: worker
-    schematicId: 78ef424b8e33c1c0e66b95a0ed1de2308fa7db781311f79ed4a97688f83bd570
+    schematicId: 7bad91bd0fb9d415b77e713e5f3e8f3f97210f38a25ba8cf15269632c969e7ee
   - host: worker-02
     ip: 192.168.5.103
     role: worker
-    schematicId: 78ef424b8e33c1c0e66b95a0ed1de2308fa7db781311f79ed4a97688f83bd570
+    schematicId: 7bad91bd0fb9d415b77e713e5f3e8f3f97210f38a25ba8cf15269632c969e7ee
