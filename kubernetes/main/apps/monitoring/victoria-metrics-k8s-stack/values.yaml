@@ -310,7 +310,7 @@ vmagent:
     statefulStorage:
       volumeClaimTemplate:
         spec:
-          storageClassName: proxmox-k2-zfs
+          storageClassName: proxmox-k8s-local
           accessModes:
             - ReadWriteOnce
           resources:
@@ -356,7 +356,7 @@ vmsingle:
       limits:
         memory: 2Gi
     storage:
-      storageClassName: "proxmox-k2-zfs"
+      storageClassName: "proxmox-k8s-local"
       resources:
         requests:
           storage: 10Gi
@@ -401,7 +401,7 @@ alertmanager:
     storage:
       volumeClaimTemplate:
         spec:
-          storageClassName: proxmox-k2-zfs
+          storageClassName: proxmox-k8s-local
           accessModes:
             - ReadWriteOnce
           resources:
