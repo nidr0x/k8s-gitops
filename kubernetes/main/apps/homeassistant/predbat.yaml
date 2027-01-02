@@ -6,7 +6,7 @@ metadata:
 spec:
   accessModes:
     - ReadWriteOnce
-  storageClassName: proxmox-k8s-local
+  storageClassName: local-path
   resources:
     requests:
       storage: 512Mi
