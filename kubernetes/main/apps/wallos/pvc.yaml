@@ -3,7 +3,7 @@ kind: PersistentVolumeClaim
 metadata:
   name: wallos-data
 spec:
-  storageClassName: proxmox-k2-zfs
+  storageClassName: proxmox-k8s-local
   accessModes:
     - ReadWriteOnce
   resources:
