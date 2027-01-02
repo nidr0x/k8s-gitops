@@ -49,6 +49,9 @@ Temporary Items
 
 # Other stuff
 .worktrees/
+.codex-npm-cache/
+.toolplex-npm-cache/
+.playwright-cli/
 .tmp/
 .tmpcerts/
 tmp/
