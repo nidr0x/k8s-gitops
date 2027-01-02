@@ -15,7 +15,7 @@ spec:
 
   affinity:
     enablePodAntiAffinity: true
-    topologyKey: topology.kubernetes.io/zone
+    topologyKey: kubernetes.io/hostname
     podAntiAffinityType: required
 
   postgresql:
@@ -68,7 +68,7 @@ spec:
       resources:
         requests:
           storage: 45Gi
-      storageClassName: proxmox-k8s-local
+      storageClassName: local-path
 
   monitoring:
     enablePodMonitor: false

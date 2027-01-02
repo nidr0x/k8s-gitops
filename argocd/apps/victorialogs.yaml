@@ -22,7 +22,7 @@ spec:
       helm:
         parameters:
           - name: server.persistentVolume.storageClassName
-            value: proxmox-k8s-local
+            value: local-path
         valueFiles:
           - $nidr0x-k8s-gitops/kubernetes/main/apps/monitoring/victorialogs/values.yaml
     - repoURL: https://victoriametrics.github.io/helm-charts
