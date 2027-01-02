@@ -12,7 +12,12 @@ metadata:
     app: network-optimizer-oauth2-proxy
     alerts.nidr0x.win/enabled: "true"
 spec:
-  replicas: 1
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
   selector:
     matchLabels:
       app: network-optimizer-oauth2-proxy
@@ -23,6 +28,13 @@ spec:
         alerts.nidr0x.win/enabled: "true"
     spec:
       serviceAccountName: network-optimizer-oauth2-proxy
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: network-optimizer-oauth2-proxy
       dnsConfig:
         options:
           - name: ndots
@@ -99,3 +111,13 @@ spec:
       targetPort: http
   selector:
     app: network-optimizer-oauth2-proxy
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: network-optimizer-oauth2-proxy
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: network-optimizer-oauth2-proxy

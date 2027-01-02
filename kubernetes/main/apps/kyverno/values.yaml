@@ -6,6 +6,13 @@ admissionController:
   podDisruptionBudget:
     enabled: true
     minAvailable: 1
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/component: admission-controller
 
 # Allow only the Home Assistant namespace to declare narrowly scoped exceptions
 # for workloads that genuinely require host networking for LAN discovery.

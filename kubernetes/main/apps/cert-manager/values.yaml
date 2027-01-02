@@ -16,10 +16,18 @@ webhook:
     requests:
       cpu: 10m
       memory: 32Mi
-  replicaCount: 3
+  replicaCount: 2
   podDisruptionBudget:
     enabled: true
     minAvailable: 1
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: topology.kubernetes.io/zone
+      whenUnsatisfiable: ScheduleAnyway
+      labelSelector:
+        matchLabels:
+          app.kubernetes.io/component: webhook
+          app.kubernetes.io/instance: cert-manager
 cainjector:
   resources:
     limits:
