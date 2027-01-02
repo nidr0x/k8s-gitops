@@ -75,6 +75,7 @@ server:
 
 global:
   domain: argocd.crodri.com
+  priorityClassName: system-cluster-critical
   nodeSelector:
     kubernetes.io/os: linux
 

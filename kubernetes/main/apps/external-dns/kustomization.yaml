@@ -3,3 +3,4 @@ kind: Kustomization
 namespace: kube-system
 resources:
   - secret.yaml
+  - network-policies.yaml

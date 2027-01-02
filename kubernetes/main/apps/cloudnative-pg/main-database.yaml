@@ -4,6 +4,7 @@ metadata:
   name: main-database
   namespace: cloudnative-pg
 spec:
+  priorityClassName: system-cluster-critical
   env:
     - name: TZ
       value: UTC

@@ -1,4 +1,5 @@
 replicaCount: 2
+priorityClassName: system-cluster-critical
 
 affinity:
   podAntiAffinity:
