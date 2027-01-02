@@ -27,6 +27,9 @@ ipam:
 
 l2announcements:
   enabled: true
+  leaseDuration: 6s
+  leaseRenewDeadline: 4s
+  leaseRetryPeriod: 1s
 
 k8sClientRateLimit:
   qps: 50
