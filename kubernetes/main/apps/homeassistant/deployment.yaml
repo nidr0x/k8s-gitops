@@ -21,6 +21,7 @@ spec:
         app: homeassistant
         alerts.nidr0x.win/enabled: "true"
     spec:
+      priorityClassName: workloads-critical
       # HomeKit requires LAN multicast discovery and a direct HAP TCP connection.
       hostNetwork: true
       # Keep Kubernetes service discovery available while using host networking.

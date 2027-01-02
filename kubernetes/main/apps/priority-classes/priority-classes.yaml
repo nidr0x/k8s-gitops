@@ -1,0 +1,17 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: workloads-critical
+value: 100000
+globalDefault: false
+preemptionPolicy: PreemptLowerPriority
+description: "Critical user workloads (Home Assistant, TeslaMate, etc.) preserved under N-1 node failure."
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: workloads-low
+value: -10000
+globalDefault: false
+preemptionPolicy: Never
+description: "Non-critical or batch workloads (Transmission, etc.) evicted first under N-1 resource pressure."

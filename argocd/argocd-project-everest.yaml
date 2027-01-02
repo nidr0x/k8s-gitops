@@ -100,6 +100,8 @@ spec:
       kind: ClusterRole
     - group: rbac.authorization.k8s.io
       kind: ClusterRoleBinding
+    - group: scheduling.k8s.io
+      kind: PriorityClass
     - group: storage.k8s.io
       kind: CSIDriver
     - group: storage.k8s.io

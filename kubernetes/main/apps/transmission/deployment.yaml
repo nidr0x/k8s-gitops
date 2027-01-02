@@ -20,6 +20,7 @@ spec:
         app: transmission
         alerts.nidr0x.win/enabled: "true"
     spec:
+      priorityClassName: workloads-low
       automountServiceAccountToken: false
       dnsConfig:
         options:

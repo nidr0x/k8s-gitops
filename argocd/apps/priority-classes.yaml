@@ -1,0 +1,19 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: priority-classes
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  destination:
+    namespace: kube-system
+    server: https://kubernetes.default.svc
+  project: everest
+  source:
+    repoURL: https://github.com/nidr0x/k8s-gitops
+    targetRevision: master
+    path: kubernetes/main/apps/priority-classes/
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
