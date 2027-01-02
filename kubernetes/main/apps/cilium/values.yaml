@@ -41,7 +41,7 @@ externalIPs:
   enabled: true
 
 operator:
-  replicas: 3
+  replicas: 2
   rollOutPods: true
   podDisruptionBudget:
     enabled: true
@@ -55,7 +55,7 @@ operator:
     enabled: true
   topologySpreadConstraints:
     - maxSkew: 1
-      topologyKey: kubernetes.io/hostname
+      topologyKey: topology.kubernetes.io/zone
       whenUnsatisfiable: ScheduleAnyway
       labelSelector:
         matchLabels:
