@@ -5,7 +5,7 @@ server:
   persistentVolume:
     enabled: true
     size: 10Gi
-    storageClassName: "proxmox-k8s-local"
+    storageClassName: "local-path"
   resources:
     requests:
       cpu: "250m"
