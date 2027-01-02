@@ -101,6 +101,7 @@ resource "incus_instance" "talos" {
     properties = {
       nictype = "bridged"
       parent  = var.network_bridge
+      vlan    = "3"
       hwaddr  = each.value.hwaddr
     }
   }
@@ -138,6 +139,7 @@ resource "incus_instance" "opensre" {
     properties = {
       nictype = "bridged"
       parent  = var.network_bridge
+      vlan    = "3"
       hwaddr  = "BC:24:11:51:E7:E0"
     }
   }
@@ -176,6 +178,7 @@ resource "incus_instance" "local_ai" {
     properties = {
       nictype = "bridged"
       parent  = var.network_bridge
+      vlan    = "3"
       hwaddr  = "BC:24:11:AF:6C:C3"
     }
   }
