@@ -59,6 +59,7 @@ spec:
     - ghcr.io/spegel-org/helm-charts
     - https://raw.githubusercontent.com/deliveryhero/helm-charts/refs/heads/master
     - https://charts.deliveryhero.io/
+    - https://charts.fairwinds.com/stable
     - https://argoproj.github.io/argo-helm
     - ghcr.io/aclerici38/charts
     - https://github.com/rancher/local-path-provisioner
