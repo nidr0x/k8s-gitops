@@ -18,6 +18,7 @@ spec:
         app: teslamate
         alerts.nidr0x.win/enabled: "true"
     spec:
+      priorityClassName: workloads-critical
       automountServiceAccountToken: false
       dnsConfig:
         options:

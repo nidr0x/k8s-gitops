@@ -56,7 +56,7 @@ victoria-metrics-operator:
     enable_converter_ownership: true
     topologySpreadConstraints:
       - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
+        topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels:
@@ -148,7 +148,7 @@ grafana:
     minAvailable: 1
   topologySpreadConstraints:
     - maxSkew: 1
-      topologyKey: kubernetes.io/hostname
+      topologyKey: topology.kubernetes.io/zone
       whenUnsatisfiable: ScheduleAnyway
       labelSelector:
         matchLabels:
@@ -329,7 +329,7 @@ vmagent:
       minAvailable: 1
     topologySpreadConstraints:
       - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
+        topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels:
@@ -377,7 +377,7 @@ vmalert:
       minAvailable: 1
     topologySpreadConstraints:
       - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
+        topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels:
@@ -417,7 +417,7 @@ alertmanager:
       minAvailable: 1
     topologySpreadConstraints:
       - maxSkew: 1
-        topologyKey: kubernetes.io/hostname
+        topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: ScheduleAnyway
         labelSelector:
           matchLabels:
