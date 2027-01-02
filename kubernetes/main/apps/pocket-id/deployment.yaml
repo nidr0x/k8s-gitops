@@ -21,6 +21,7 @@ spec:
         app: pocket-id
         alerts.nidr0x.win/enabled: "true"
     spec:
+      priorityClassName: system-cluster-critical
       serviceAccountName: pocket-id
       automountServiceAccountToken: false
       topologySpreadConstraints:

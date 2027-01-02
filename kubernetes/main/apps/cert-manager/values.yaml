@@ -33,6 +33,7 @@ config:
   kubernetesAPIQPS: 100
   kubernetesAPIBurst: 200
 global:
+  priorityClassName: system-cluster-critical
   logLevel: 2
   leaderElection:
     namespace: cert-manager

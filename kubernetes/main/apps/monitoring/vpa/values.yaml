@@ -1,0 +1,35 @@
+# Recommendation-only Vertical Pod Autoscaler deployment.
+# Updater and admissionController remain disabled so no pod is mutated or evicted.
+recommender:
+  enabled: true
+  replicaCount: 1
+  extraArgs:
+    v: "2"
+    pod-recommendation-min-cpu-millicores: 15
+    pod-recommendation-min-memory-mb: 64
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  securityContext:
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+updater:
+  enabled: false
+
+admissionController:
+  enabled: false
+
+metrics-server:
+  enabled: false
